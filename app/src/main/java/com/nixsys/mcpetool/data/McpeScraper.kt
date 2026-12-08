@@ -1,6 +1,8 @@
 package com.nixsys.mcpetool.data
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -96,109 +98,130 @@ object McpeScraper {
         partFile: File,
         finalFile: File,
         allowResume: Boolean,
+        maxRetries: Int = 3,
         onDebug: (String) -> Unit = {},
         onProgress: (DownloadProgress) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
-        var conn: HttpURLConnection? = null
-        try {
-            partFile.parentFile?.mkdirs()
+        partFile.parentFile?.mkdirs()
+        var lastError: Throwable = IOException("Error desconocido al descargar")
 
-            val existingBytes = if (allowResume && partFile.exists() && partFile.length() > 0L) {
-                partFile.length()
-            } else {
-                if (partFile.exists()) partFile.delete()
-                0L
-            }
-
-            conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 20000
-                readTimeout = 30000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", USER_AGENT)
-                setRequestProperty("Referer", "https://mcpelife.com/")
-                if (existingBytes > 0L) {
-                    setRequestProperty("Range", "bytes=$existingBytes-")
-                    onDebug("Requesting Range: bytes=$existingBytes-")
+        for (attempt in 1..maxRetries) {
+            coroutineContext.ensureActive()
+            var conn: HttpURLConnection? = null
+            try {
+                val existingBytes = if (allowResume && partFile.exists() && partFile.length() > 0L) {
+                    partFile.length()
+                } else {
+                    if (attempt == 1 && !allowResume && partFile.exists()) partFile.delete()
+                    if (partFile.exists()) partFile.length() else 0L
                 }
-            }
 
-            conn.connect()
-            val code = conn.responseCode
-            onDebug("Download HTTP status: $code")
-
-            val appendMode: Boolean
-            val startOffset: Long
-            val totalBytes: Long
-
-            when {
-                code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L -> {
-                    appendMode = true
-                    startOffset = existingBytes
-                    val remaining = conn.contentLengthLong
-                    totalBytes = if (remaining > 0L) startOffset + remaining else -1L
-                    onDebug("Resuming download from $startOffset bytes (total=$totalBytes)")
-                }
-                code in 200..299 -> {
+                conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 20000
+                    readTimeout = 30000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", USER_AGENT)
+                    setRequestProperty("Referer", "https://mcpelife.com/")
                     if (existingBytes > 0L) {
-                        onDebug("Server did not honor Range (status $code); restarting from 0")
+                        setRequestProperty("Range", "bytes=$existingBytes-")
+                        onDebug("Attempt $attempt/$maxRetries -> Range: bytes=$existingBytes-")
+                    } else {
+                        onDebug("Attempt $attempt/$maxRetries -> full GET")
                     }
-                    appendMode = false
-                    startOffset = 0L
-                    totalBytes = conn.contentLengthLong
                 }
-                else -> {
-                    throw IOException("Error HTTP $code al descargar APK")
+
+                conn.connect()
+                val code = conn.responseCode
+                onDebug("Download HTTP status: $code")
+
+                if (code == HttpURLConnection.HTTP_UNAVAILABLE || code in 500..599) {
+                    throw IOException("HTTP $code temporal del servidor")
                 }
-            }
 
-            var downloaded = startOffset
-            val buffer = ByteArray(32 * 1024)
+                val appendMode: Boolean
+                val startOffset: Long
+                val totalBytes: Long
 
-            conn.inputStream.use { input ->
-                FileOutputStream(partFile, appendMode).use { output ->
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val read = input.read(buffer)
-                        if (read == -1) break
-                        output.write(buffer, 0, read)
-                        downloaded += read
-                        val pct = if (totalBytes > 0L) {
-                            ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
-                        } else {
-                            -1
+                when {
+                    code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L -> {
+                        appendMode = true
+                        startOffset = existingBytes
+                        val remaining = conn.contentLengthLong
+                        totalBytes = if (remaining > 0L) startOffset + remaining else -1L
+                        onDebug("Resuming from $startOffset bytes (total=$totalBytes)")
+                    }
+                    code in 200..299 -> {
+                        if (existingBytes > 0L) {
+                            onDebug("Server returned $code instead of 206; overwriting from 0")
                         }
-                        onProgress(
-                            DownloadProgress(
-                                percent = pct,
-                                downloadedBytes = downloaded,
-                                totalBytes = totalBytes,
-                                resumed = appendMode && startOffset > 0L
-                            )
-                        )
+                        appendMode = false
+                        startOffset = 0L
+                        totalBytes = conn.contentLengthLong
                     }
-                    output.flush()
+                    else -> {
+                        throw IOException("Error HTTP $code al descargar APK")
+                    }
                 }
-            }
 
-            if (!partFile.exists() || partFile.length() < 1_000_000L) {
-                throw IOException("Archivo incompleto o inválido (${partFile.length()} bytes)")
-            }
+                var downloaded = startOffset
+                val buffer = ByteArray(32 * 1024)
 
-            if (finalFile.exists()) finalFile.delete()
-            if (!partFile.renameTo(finalFile)) {
-                partFile.copyTo(finalFile, overwrite = true)
-                partFile.delete()
-            }
+                conn.inputStream.use { input ->
+                    FileOutputStream(partFile, appendMode).use { output ->
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            output.write(buffer, 0, read)
+                            downloaded += read
+                            val pct = if (totalBytes > 0L) {
+                                ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
+                            } else {
+                                -1
+                            }
+                            onProgress(
+                                DownloadProgress(
+                                    percent = pct,
+                                    downloadedBytes = downloaded,
+                                    totalBytes = totalBytes,
+                                    resumed = appendMode && startOffset > 0L
+                                )
+                            )
+                        }
+                        output.flush()
+                    }
+                }
 
-            onDebug("Saved final APK: ${finalFile.absolutePath} (${finalFile.length()} bytes)")
-            Result.success(finalFile)
-        } catch (t: Throwable) {
-            onDebug("Download interrupted/failed: ${t.javaClass.simpleName}: ${t.message}")
-            Result.failure(t)
-        } finally {
-            conn?.disconnect()
+                if (!partFile.exists() || partFile.length() < 1_000_000L) {
+                    throw IOException("Archivo incompleto o inválido (${partFile.length()} bytes)")
+                }
+
+                if (finalFile.exists()) finalFile.delete()
+                if (!partFile.renameTo(finalFile)) {
+                    partFile.copyTo(finalFile, overwrite = true)
+                    partFile.delete()
+                }
+
+                onDebug("Saved final APK: ${finalFile.absolutePath} (${finalFile.length()} bytes)")
+                return@withContext Result.success(finalFile)
+            } catch (c: CancellationException) {
+                onDebug("Download cancelled by user (partial=${if (partFile.exists()) partFile.length() else 0} bytes)")
+                throw c
+            } catch (t: Throwable) {
+                lastError = t
+                onDebug("Attempt $attempt/$maxRetries failed: ${t.javaClass.simpleName}: ${t.message}")
+                if (attempt < maxRetries) {
+                    val waitMs = attempt * 1500L
+                    onDebug("Retrying in ${waitMs}ms...")
+                    delay(waitMs)
+                }
+            } finally {
+                conn?.disconnect()
+            }
         }
+
+        Result.failure(lastError)
     }
 
     private fun fetchHtml(targetUrl: String, onDebug: (String) -> Unit): String {

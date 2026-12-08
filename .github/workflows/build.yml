@@ -26,6 +26,39 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Configure custom signing keystore if provided
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > signing-key.jks
+            cat << 'GRADLE_SIGN' > signing.gradle
+          android {
+              signingConfigs {
+                  create("customRelease") {
+                      storeFile = rootProject.file("signing-key.jks")
+                      storePassword = System.getenv("STORE_PASSWORD")
+                      keyAlias = System.getenv("KEY_ALIAS")
+                      keyPassword = System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("debug") {
+                      signingConfig = signingConfigs.getByName("customRelease")
+                  }
+              }
+          }
+          GRADLE_SIGN
+            if ! grep -q 'apply(from = rootProject.file("signing.gradle"))' app/build.gradle.kts; then
+              printf '\napply(from = rootProject.file("signing.gradle"))\n' >> app/build.gradle.kts
+            fi
+          else
+            echo "No custom signing secrets found; using default debug keystore."
+          fi
+
       - name: Generate wrapper if missing & build debug APK
         run: |
           if [ ! -f "./gradlew" ]; then
