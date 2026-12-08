@@ -2,10 +2,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="none">
         <item
-            android:id="@+id/nav_shizuku_permission"
-            android:title="Comprobar / Pedir permiso Shizuku" />
-        <item
-            android:id="@+id/nav_clear_cache_apks"
-            android:title="Borrar APKs/parciales en caché" />
+            android:id="@+id/nav_settings"
+            android:title="Ajustes" />
     </group>
 </menu>

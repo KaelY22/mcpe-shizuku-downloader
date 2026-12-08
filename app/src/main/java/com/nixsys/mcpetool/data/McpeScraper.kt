@@ -45,29 +45,42 @@ object McpeScraper {
 
     suspend fun fetchLatestVersions(onDebug: (String) -> Unit = {}): Result<LatestVersions> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                onDebug("GET https://mcpelife.com/")
-                val html = fetchHtml("https://mcpelife.com/", onDebug)
+            var lastErr: Throwable = IOException("No se pudo consultar mcpelife.com")
+            for (attempt in 1..2) {
+                coroutineContext.ensureActive()
+                try {
+                    onDebug("GET https://mcpelife.com/ (intento $attempt/2)")
+                    val html = fetchHtml("https://mcpelife.com/", onDebug)
 
-                val peMatches = Regex("""https?://mcpelife\.com/minecraft-pe-([0-9]+(?:-[0-9]+)+)/?""")
-                    .findAll(html)
-                    .map { it.groupValues[1].replace("-", ".") }
-                    .distinct()
-                    .toList()
+                    val peMatches = Regex("""https?://mcpelife\.com/minecraft-pe-([0-9]+(?:-[0-9]+)+)/?""")
+                        .findAll(html)
+                        .map { it.groupValues[1].replace("-", ".") }
+                        .distinct()
+                        .toList()
 
-                val betaMatches = Regex("""https?://mcpelife\.com/minecraft-([0-9]+(?:-[0-9]+)+)/?""")
-                    .findAll(html)
-                    .map { it.groupValues[1].replace("-", ".") }
-                    .filterNot { ver -> peMatches.contains(ver) }
-                    .distinct()
-                    .toList()
+                    val betaMatches = Regex("""https?://mcpelife\.com/minecraft-([0-9]+(?:-[0-9]+)+)/?""")
+                        .findAll(html)
+                        .map { it.groupValues[1].replace("-", ".") }
+                        .filterNot { ver -> peMatches.contains(ver) }
+                        .distinct()
+                        .toList()
 
-                onDebug("Parsed releases=${peMatches.take(3)} | betas=${betaMatches.take(3)}")
-                LatestVersions(
-                    latestRelease = peMatches.firstOrNull(),
-                    latestBeta = betaMatches.firstOrNull()
-                )
+                    onDebug("Parsed releases=${peMatches.take(3)} | betas=${betaMatches.take(3)}")
+                    return@withContext Result.success(
+                        LatestVersions(
+                            latestRelease = peMatches.firstOrNull(),
+                            latestBeta = betaMatches.firstOrNull()
+                        )
+                    )
+                } catch (c: CancellationException) {
+                    throw c
+                } catch (t: Throwable) {
+                    lastErr = t
+                    onDebug("fetchLatestVersions intento $attempt falló: ${t.message}")
+                    if (attempt < 2) delay(1200L)
+                }
             }
+            Result.failure(lastErr)
         }
 
     suspend fun resolveApkUrl(
@@ -98,7 +111,7 @@ object McpeScraper {
         partFile: File,
         finalFile: File,
         allowResume: Boolean,
-        maxRetries: Int = 3,
+        maxRetries: Int = 5,
         onDebug: (String) -> Unit = {},
         onProgress: (DownloadProgress) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
@@ -125,9 +138,9 @@ object McpeScraper {
                     setRequestProperty("Referer", "https://mcpelife.com/")
                     if (existingBytes > 0L) {
                         setRequestProperty("Range", "bytes=$existingBytes-")
-                        onDebug("Attempt $attempt/$maxRetries -> Range: bytes=$existingBytes-")
+                        onDebug("Intento $attempt/$maxRetries -> Range: bytes=$existingBytes-")
                     } else {
-                        onDebug("Attempt $attempt/$maxRetries -> full GET")
+                        onDebug("Intento $attempt/$maxRetries -> GET completo")
                     }
                 }
 
@@ -149,11 +162,11 @@ object McpeScraper {
                         startOffset = existingBytes
                         val remaining = conn.contentLengthLong
                         totalBytes = if (remaining > 0L) startOffset + remaining else -1L
-                        onDebug("Resuming from $startOffset bytes (total=$totalBytes)")
+                        onDebug("Reanudando desde $startOffset bytes (total=$totalBytes)")
                     }
                     code in 200..299 -> {
                         if (existingBytes > 0L) {
-                            onDebug("Server returned $code instead of 206; overwriting from 0")
+                            onDebug("Servidor devolvió $code en vez de 206; escribiendo desde 0")
                         }
                         appendMode = false
                         startOffset = 0L
@@ -165,7 +178,7 @@ object McpeScraper {
                 }
 
                 var downloaded = startOffset
-                val buffer = ByteArray(32 * 1024)
+                val buffer = ByteArray(64 * 1024)
 
                 conn.inputStream.use { input ->
                     FileOutputStream(partFile, appendMode).use { output ->
@@ -203,17 +216,17 @@ object McpeScraper {
                     partFile.delete()
                 }
 
-                onDebug("Saved final APK: ${finalFile.absolutePath} (${finalFile.length()} bytes)")
+                onDebug("APK guardado: ${finalFile.absolutePath} (${finalFile.length()} bytes)")
                 return@withContext Result.success(finalFile)
             } catch (c: CancellationException) {
-                onDebug("Download cancelled by user (partial=${if (partFile.exists()) partFile.length() else 0} bytes)")
+                onDebug("Descarga cancelada (parcial=${if (partFile.exists()) partFile.length() else 0} bytes)")
                 throw c
             } catch (t: Throwable) {
                 lastError = t
-                onDebug("Attempt $attempt/$maxRetries failed: ${t.javaClass.simpleName}: ${t.message}")
+                onDebug("Intento $attempt/$maxRetries falló: ${t.javaClass.simpleName}: ${t.message}")
                 if (attempt < maxRetries) {
-                    val waitMs = attempt * 1500L
-                    onDebug("Retrying in ${waitMs}ms...")
+                    val waitMs = (attempt * 1500L).coerceAtMost(6000L)
+                    onDebug("Reintentando en ${waitMs}ms...")
                     delay(waitMs)
                 }
             } finally {
