@@ -1,11 +1,21 @@
 package com.nixsys.mcpetool.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.coroutines.coroutineContext
+
+data class DownloadProgress(
+    val percent: Int,
+    val downloadedBytes: Long,
+    val totalBytes: Long,
+    val resumed: Boolean = false
+)
 
 object McpeScraper {
 
@@ -31,91 +41,167 @@ object McpeScraper {
         return Result.success(ParsedQuery(channel, version))
     }
 
-    suspend fun fetchLatestVersions(): Result<LatestVersions> = withContext(Dispatchers.IO) {
-        runCatching {
-            val html = fetchHtml("https://mcpelife.com/")
+    suspend fun fetchLatestVersions(onDebug: (String) -> Unit = {}): Result<LatestVersions> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                onDebug("GET https://mcpelife.com/")
+                val html = fetchHtml("https://mcpelife.com/", onDebug)
 
-            // Busca enlaces a páginas de versiones en la portada manteniendo orden de aparición
-            val peMatches = Regex("""https?://mcpelife\.com/minecraft-pe-([0-9]+(?:-[0-9]+)+)/?""")
-                .findAll(html)
-                .map { it.groupValues[1].replace("-", ".") }
-                .distinct()
-                .toList()
+                val peMatches = Regex("""https?://mcpelife\.com/minecraft-pe-([0-9]+(?:-[0-9]+)+)/?""")
+                    .findAll(html)
+                    .map { it.groupValues[1].replace("-", ".") }
+                    .distinct()
+                    .toList()
 
-            val betaMatches = Regex("""https?://mcpelife\.com/minecraft-([0-9]+(?:-[0-9]+)+)/?""")
-                .findAll(html)
-                .map { it.groupValues[1].replace("-", ".") }
-                .filterNot { ver -> peMatches.contains(ver) }
-                .distinct()
-                .toList()
+                val betaMatches = Regex("""https?://mcpelife\.com/minecraft-([0-9]+(?:-[0-9]+)+)/?""")
+                    .findAll(html)
+                    .map { it.groupValues[1].replace("-", ".") }
+                    .filterNot { ver -> peMatches.contains(ver) }
+                    .distinct()
+                    .toList()
 
-            LatestVersions(
-                latestRelease = peMatches.firstOrNull(),
-                latestBeta = betaMatches.firstOrNull()
-            )
+                onDebug("Parsed releases=${peMatches.take(3)} | betas=${betaMatches.take(3)}")
+                LatestVersions(
+                    latestRelease = peMatches.firstOrNull(),
+                    latestBeta = betaMatches.firstOrNull()
+                )
+            }
         }
-    }
 
-    suspend fun resolveApkUrl(query: ParsedQuery, variant: Int): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun resolveApkUrl(
+        query: ParsedQuery,
+        variant: Int,
+        onDebug: (String) -> Unit = {}
+    ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             val dlUrl = query.downloadPageUrl(variant)
-            val html = fetchHtml(dlUrl)
+            onDebug("GET $dlUrl")
+            val html = fetchHtml(dlUrl, onDebug)
 
             val apkRegex = Regex("""https?://[^\s"'<>]+\.apk(?:\?[^\s"'<>]*)?""", RegexOption.IGNORE_CASE)
             val candidates = apkRegex.findAll(html).map { it.value }.distinct().toList()
+            onDebug("APK candidates found: ${candidates.size}")
 
-            candidates.firstOrNull { it.contains("dl.minecraftandroid.net", ignoreCase = true) }
+            val chosen = candidates.firstOrNull { it.contains("dl.minecraftandroid.net", ignoreCase = true) }
                 ?: candidates.firstOrNull()
                 ?: throw IllegalStateException("No se encontró enlace .apk directo en $dlUrl")
+
+            onDebug("Resolved APK URL: $chosen")
+            chosen
         }
     }
 
     suspend fun downloadApk(
         apkUrl: String,
-        destFile: File,
-        onProgress: (percent: Int, downloadedBytes: Long, totalBytes: Long) -> Unit
+        partFile: File,
+        finalFile: File,
+        allowResume: Boolean,
+        onDebug: (String) -> Unit = {},
+        onProgress: (DownloadProgress) -> Unit
     ): Result<File> = withContext(Dispatchers.IO) {
-        runCatching {
-            val conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+        var conn: HttpURLConnection? = null
+        try {
+            partFile.parentFile?.mkdirs()
+
+            val existingBytes = if (allowResume && partFile.exists() && partFile.length() > 0L) {
+                partFile.length()
+            } else {
+                if (partFile.exists()) partFile.delete()
+                0L
+            }
+
+            conn = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 20000
                 readTimeout = 30000
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", USER_AGENT)
                 setRequestProperty("Referer", "https://mcpelife.com/")
-            }
-            conn.connect()
-            if (conn.responseCode !in 200..299) {
-                throw IllegalStateException("Error HTTP ${conn.responseCode} al descargar APK")
+                if (existingBytes > 0L) {
+                    setRequestProperty("Range", "bytes=$existingBytes-")
+                    onDebug("Requesting Range: bytes=$existingBytes-")
+                }
             }
 
-            val total = conn.contentLengthLong
-            var readTotal = 0L
-            val buffer = ByteArray(16 * 1024)
+            conn.connect()
+            val code = conn.responseCode
+            onDebug("Download HTTP status: $code")
+
+            val appendMode: Boolean
+            val startOffset: Long
+            val totalBytes: Long
+
+            when {
+                code == HttpURLConnection.HTTP_PARTIAL && existingBytes > 0L -> {
+                    appendMode = true
+                    startOffset = existingBytes
+                    val remaining = conn.contentLengthLong
+                    totalBytes = if (remaining > 0L) startOffset + remaining else -1L
+                    onDebug("Resuming download from $startOffset bytes (total=$totalBytes)")
+                }
+                code in 200..299 -> {
+                    if (existingBytes > 0L) {
+                        onDebug("Server did not honor Range (status $code); restarting from 0")
+                    }
+                    appendMode = false
+                    startOffset = 0L
+                    totalBytes = conn.contentLengthLong
+                }
+                else -> {
+                    throw IOException("Error HTTP $code al descargar APK")
+                }
+            }
+
+            var downloaded = startOffset
+            val buffer = ByteArray(32 * 1024)
 
             conn.inputStream.use { input ->
-                FileOutputStream(destFile).use { output ->
+                FileOutputStream(partFile, appendMode).use { output ->
                     while (true) {
+                        coroutineContext.ensureActive()
                         val read = input.read(buffer)
                         if (read == -1) break
                         output.write(buffer, 0, read)
-                        readTotal += read
-                        val pct = if (total > 0) ((readTotal * 100) / total).toInt().coerceIn(0, 100) else -1
-                        onProgress(pct, readTotal, total)
+                        downloaded += read
+                        val pct = if (totalBytes > 0L) {
+                            ((downloaded * 100) / totalBytes).toInt().coerceIn(0, 100)
+                        } else {
+                            -1
+                        }
+                        onProgress(
+                            DownloadProgress(
+                                percent = pct,
+                                downloadedBytes = downloaded,
+                                totalBytes = totalBytes,
+                                resumed = appendMode && startOffset > 0L
+                            )
+                        )
                     }
                     output.flush()
                 }
             }
-            conn.disconnect()
 
-            if (!destFile.exists() || destFile.length() < 1_000_000L) {
-                throw IllegalStateException("El archivo descargado parece incompleto o inválido (${destFile.length()} bytes)")
+            if (!partFile.exists() || partFile.length() < 1_000_000L) {
+                throw IOException("Archivo incompleto o inválido (${partFile.length()} bytes)")
             }
-            destFile
+
+            if (finalFile.exists()) finalFile.delete()
+            if (!partFile.renameTo(finalFile)) {
+                partFile.copyTo(finalFile, overwrite = true)
+                partFile.delete()
+            }
+
+            onDebug("Saved final APK: ${finalFile.absolutePath} (${finalFile.length()} bytes)")
+            Result.success(finalFile)
+        } catch (t: Throwable) {
+            onDebug("Download interrupted/failed: ${t.javaClass.simpleName}: ${t.message}")
+            Result.failure(t)
+        } finally {
+            conn?.disconnect()
         }
     }
 
-    private fun fetchHtml(targetUrl: String): String {
+    private fun fetchHtml(targetUrl: String, onDebug: (String) -> Unit): String {
         val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 15000
@@ -124,14 +210,16 @@ object McpeScraper {
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
         }
-        conn.connect()
-        val code = conn.responseCode
-        if (code !in 200..299) {
+        try {
+            conn.connect()
+            val code = conn.responseCode
+            onDebug("HTTP $code <- $targetUrl")
+            if (code !in 200..299) {
+                throw IOException("HTTP $code en $targetUrl")
+            }
+            return conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
             conn.disconnect()
-            throw IllegalStateException("HTTP $code en $targetUrl")
         }
-        val text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        conn.disconnect()
-        return text
     }
 }
