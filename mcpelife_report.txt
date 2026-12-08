@@ -1,0 +1,63 @@
+=== MCPELIFE SCOUT REPORT ===
+
+--- URL: https://mcpelife.com/ ---
+Status: 200 | Bytes: 64208
+Title: MCPELIFE - All for Minecraft Bedrock on Android
+Versions found (10): 26.60, 26.62, 26.66, 26.70, 26.70.21, 26.70.22, 26.70.23, 26.70.24, 26.70.26, 27.0.20
+Direct .apk links (0):
+Download-like domains (0):
+Timer/Script hints:
+  * [setTimeout] x1: window.setTimeout(initGtagConfig, 1200);
+  * [download] x45: an></a> <a class="black regular" href="https://mcpelife.com/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor
+
+--- URL: https://mcpelife.com/minecraft-pe-26-70/ ---
+Status: 200 | Bytes: 236169
+Title: Download Minecraft 26.70 APK for Android
+Versions found (12): 1.26.70.3, 25.3, 26.1, 26.51, 26.52, 26.60, 26.62, 26.66, 26.70, 28.7, 29.4, 29.9
+Direct .apk links (0):
+Download-like domains (0):
+Timer/Script hints:
+  * [timer] x1: LoadType":"0","commentListUpdateType":"0","commentListUpdateTimer":"60","liveUpdateGuests":"0","wordpressThreadCommentsDepth"
+  * [setTimeout] x1: window.setTimeout(initGtagConfig, 1200);
+  * [download] x206: ument.documentElement.dataset.theme=t;})();</script> <title>Download Minecraft 26.70 APK for Android</title><meta content="true"
+
+--- URL: https://mcpelife.com/minecraft-27-0-20/ ---
+Status: 200 | Bytes: 237842
+Title: Download Minecraft 27.0.20 APK for Android
+Versions found (13): 1.27.0, 1.27.0.20, 25.3, 26.1, 26.51, 26.52, 26.60, 26.62, 26.66, 27.0.20, 28.7, 29.4, 29.9
+Direct .apk links (0):
+Download-like domains (0):
+Timer/Script hints:
+  * [timer] x1: LoadType":"0","commentListUpdateType":"0","commentListUpdateTimer":"60","liveUpdateGuests":"0","wordpressThreadCommentsDepth"
+  * [setTimeout] x1: window.setTimeout(initGtagConfig, 1200);
+  * [download] x207: ument.documentElement.dataset.theme=t;})();</script> <title>Download Minecraft 27.0.20 APK for Android</title><meta content="tru
+
+--- URL: https://mcpelife.com/minecraft-pe-26-70/download/1 ---
+Status: 200 | Bytes: 160401
+Redirect -> https://mcpelife.com/minecraft-pe-26-70/download/1/
+Title: Download Minecraft 26.70 APK for Android
+Versions found (7): 1.26.70.3, 25.3, 26.1, 26.70, 28.7, 29.4, 29.9
+Direct .apk links (1):
+  * https://dl.minecraftandroid.net/minecraft-pe/1-26-70-3/minecraft-1.26.70.3-arm64-v8a.apk
+Download-like domains (1):
+  * https://dl.minecraftandroid.net/minecraft-pe/1-26-70-3/minecraft-1.26.70.3-arm64-v8a.apk
+Timer/Script hints:
+  * [countdown] x2: 64-v8a.apk</p><div class="newmc-download-actions" data-file-countdown data-wait="Preparing your download — ready in %s s" data-re
+  * [timer] x1: LoadType":"0","commentListUpdateType":"0","commentListUpdateTimer":"60","liveUpdateGuests":"0","wordpressThreadCommentsDepth"
+  * [setTimeout] x1: window.setTimeout(initGtagConfig, 1200);
+  * [download] x133: ument.documentElement.dataset.theme=t;})();</script> <title>Download Minecraft 26.70 APK for Android</title><meta content="true"
+
+--- URL: https://mcpelife.com/minecraft-27-0-20/download/1 ---
+Status: 200 | Bytes: 160725
+Redirect -> https://mcpelife.com/minecraft-27-0-20/download/1/
+Title: Download Minecraft 27.0.20 APK for Android
+Versions found (7): 1.27.0.20, 25.3, 26.1, 27.0.20, 28.7, 29.4, 29.9
+Direct .apk links (1):
+  * https://dl.minecraftandroid.net/minecraft-pe/1-27-0-20/minecraft-1.27.0.20-arm64-v8a.apk
+Download-like domains (1):
+  * https://dl.minecraftandroid.net/minecraft-pe/1-27-0-20/minecraft-1.27.0.20-arm64-v8a.apk
+Timer/Script hints:
+  * [countdown] x2: 64-v8a.apk</p><div class="newmc-download-actions" data-file-countdown data-wait="Preparing your download — ready in %s s" data-re
+  * [timer] x1: LoadType":"0","commentListUpdateType":"0","commentListUpdateTimer":"60","liveUpdateGuests":"0","wordpressThreadCommentsDepth"
+  * [setTimeout] x1: window.setTimeout(initGtagConfig, 1200);
+  * [download] x133: ument.documentElement.dataset.theme=t;})();</script> <title>Download Minecraft 27.0.20 APK for Android</title><meta content="tru
