@@ -7,29 +7,56 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gap="12dp">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Estado: listo para iniciar"
+            android:text="Estado: inicializando..."
             android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvLatestInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Última Release: ? | Última Beta: ?"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Variante (1-9):"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spVariant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" />
 
         <EditText
             android:id="@+id/etSearch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="Buscar: r:26.70 o b:27.0.20"
+            android:layout_marginTop="14dp"
+            android:hint="Buscar exacto: r:26.70 o b:27.0.20"
             android:inputType="text" />
+
+        <Button
+            android:id="@+id/btnSearchDownload"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Descargar y instalar búsqueda" />
 
         <Button
             android:id="@+id/btnCheckLatest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:text="Comprobar última versión" />
 
         <Button
@@ -37,20 +64,29 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Última Release" />
+            android:text="Descargar Última Release" />
 
         <Button
             android:id="@+id/btnDownloadBeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Última Beta" />
+            android:text="Descargar Última Beta" />
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:max="100"
+            android:progress="0" />
 
         <TextView
             android:id="@+id/tvLog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:text=""
             android:textIsSelectable="true"
             android:textSize="12sp" />
