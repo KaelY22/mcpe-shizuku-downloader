@@ -12,7 +12,9 @@ import rikka.shizuku.ShizukuBinderWrapper
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileInputStream
+import java.io.InputStream
 import java.io.InputStreamReader
+import java.io.OutputStream
 
 object ShizukuInstaller {
 
@@ -43,12 +45,15 @@ object ShizukuInstaller {
         val service = getShizukuService()
         val remote = service.newProcess(args, null, null)
         return object : Process() {
-            override fun outputStream() = ParcelFileDescriptor.AutoCloseOutputStream(remote.outputStream)
-            override fun inputStream() = ParcelFileDescriptor.AutoCloseInputStream(remote.inputStream)
-            override fun errorStream() = ParcelFileDescriptor.AutoCloseInputStream(remote.errorStream)
-            override fun getOutputStream() = outputStream()
-            override fun getInputStream() = inputStream()
-            override fun getErrorStream() = errorStream()
+            override fun getOutputStream(): OutputStream =
+                ParcelFileDescriptor.AutoCloseOutputStream(remote.outputStream)
+
+            override fun getInputStream(): InputStream =
+                ParcelFileDescriptor.AutoCloseInputStream(remote.inputStream)
+
+            override fun getErrorStream(): InputStream =
+                ParcelFileDescriptor.AutoCloseInputStream(remote.errorStream)
+
             override fun waitFor(): Int = remote.waitFor()
             override fun exitValue(): Int = remote.exitValue()
             override fun destroy() {
