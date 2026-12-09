@@ -9,16 +9,31 @@ import com.nixsys.mcpeinstaller.data.VariantCatalog
 object VariantPresentation {
 
     fun cleanTitle(variant: Int): String {
-        val raw = VariantCatalog.descriptions[variant]?.trim().orEmpty()
-        return if (raw.isNotEmpty()) "Variante $variant · $raw" else "Variante $variant"
+        return when(variant) {
+            1 -> "Recomendado (64-bit)"
+            2 -> "64-bit (Sin Música)"
+            3 -> "64-bit (Modo Alterno)"
+            4 -> "64-bit (Alterno Sin Música)"
+            5 -> "32-bit Estándar"
+            6 -> "32-bit (Sin Música)"
+            7 -> "32-bit (Modo Alterno)"
+            8 -> "32-bit (Alterno Sin Música)"
+            9 -> "x86 (Emuladores)"
+            else -> "Variante $variant"
+        }
     }
 
     fun cleanDescription(variant: Int): String = when (variant) {
-        1 -> "Edición estándar oficial lista para instalar con Shizuku."
-        2 -> "Variante alternativa de paquete/firma según disponibilidad del origen."
-        3 -> "Compilación orientada a compatibilidad o arquitectura específica."
-        4 -> "Paquete modificado 64-bit optimizado y sin audio/música adicional."
-        else -> "Variante $variant del catálogo disponible para este canal/versión."
+        1 -> "La experiencia completa de Minecraft sin fallos."
+        2 -> "Optimizado para ahorrar espacio. Sin sonidos."
+        3 -> "Úsalo si la versión normal no instala."
+        4 -> "Máxima compatibilidad, sin sonidos ni texturas pesadas."
+        5 -> "Para dispositivos más antiguos o de 32-bits."
+        6 -> "32-bits optimizado para almacenamiento."
+        7 -> "Solución de errores para arquitecturas 32-bits."
+        8 -> "La opción más ligera para 32-bits."
+        9 -> "Exclusivo para PC o emuladores (BlueStacks)."
+        else -> "Opción de instalación alternativa."
     }
 
     fun suggestQuery(rawInput: String, latest: LatestVersions): ParsedQuery? {
@@ -42,7 +57,7 @@ object VariantPresentation {
     fun resolveInput(rawInput: String, latest: LatestVersions): Result<ParsedQuery> {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) {
-            return Result.failure(IllegalArgumentException("Escribe una versión (ej. release 26.70 o beta 27.0.20)"))
+            return Result.failure(IllegalArgumentException("Escribe una versión para buscar"))
         }
         McpeScraper.parseStrictQuery(trimmed).onSuccess { return Result.success(it) }
 
@@ -50,6 +65,6 @@ object VariantPresentation {
         if (suggested != null) {
             return Result.success(suggested)
         }
-        return Result.failure(IllegalArgumentException("Usa release/beta + versión o un número de versión válido"))
+        return Result.failure(IllegalArgumentException("Formato inválido. Intenta con 'release 26.70' o solo '26.70'."))
     }
 }

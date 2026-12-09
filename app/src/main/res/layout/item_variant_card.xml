@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/mcpe_surface"
-    app:cardCornerRadius="12dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
     app:strokeColor="@color/mcpe_stroke"
-    app:strokeWidth="1dp"
+    app:strokeWidth="2dp"
     android:id="@+id/cardVariant">
 
     <LinearLayout
@@ -38,19 +38,19 @@
                 android:id="@+id/tvVariantTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Variante 1 · Full 64-bit"
+                android:text="Variante 1"
                 android:textColor="@color/mcpe_text_primary"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvVariantDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Edición estándar oficial"
+                android:layout_marginTop="4dp"
+                android:text="Edición estándar"
                 android:textColor="@color/mcpe_text_secondary"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

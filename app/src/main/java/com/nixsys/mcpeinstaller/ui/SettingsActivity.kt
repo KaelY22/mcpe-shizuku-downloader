@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -25,17 +24,11 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        runOnUiThread {
-            refreshEnvStatus()
-            binding.tvSettingsFeedback.text = "Servicio conectado."
-        }
+        runOnUiThread { refreshEnvStatus() }
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        runOnUiThread {
-            refreshEnvStatus()
-            binding.tvSettingsFeedback.text = "Servicio de Shizuku desconectado."
-        }
+        runOnUiThread { refreshEnvStatus() }
     }
 
     private val shizukuListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
@@ -66,54 +59,32 @@ class SettingsActivity : AppCompatActivity() {
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(shizukuListener)
 
-        // Configurar Switches
         binding.swAutoCheckStartup.isChecked = AppSettings.isAutoCheckStartup(this)
         binding.swAutoResume.isChecked = AppSettings.isAutoResumeEnabled(this)
-        binding.swDeleteAfterInstall.isChecked = AppSettings.isDeleteApkAfterInstall(this)
-
-        binding.swAutoCheckStartup.setOnCheckedChangeListener { _, checked ->
-            AppSettings.setAutoCheckStartup(this, checked)
-        }
-        binding.swAutoResume.setOnCheckedChangeListener { _, checked ->
-            AppSettings.setAutoResumeEnabled(this, checked)
-        }
-        binding.swDeleteAfterInstall.setOnCheckedChangeListener { _, checked ->
-            AppSettings.setDeleteApkAfterInstall(this, checked)
-        }
+        binding.swAutoCheckStartup.setOnCheckedChangeListener { _, checked -> AppSettings.setAutoCheckStartup(this, checked) }
+        binding.swAutoResume.setOnCheckedChangeListener { _, checked -> AppSettings.setAutoResumeEnabled(this, checked) }
 
         binding.btnCheckShizukuPerm.setOnClickListener {
-            val alive = Shizuku.pingBinder()
-            if (!alive) {
-                binding.tvSettingsFeedback.text = "Shizuku no responde."
+            if (!Shizuku.pingBinder()) {
+                binding.tvSettingsFeedback.text = "Shizuku no está activo"
                 return@setOnClickListener
             }
-            val granted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-            if (granted) {
-                binding.tvSettingsFeedback.text = "Permiso ya concedido."
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                binding.tvSettingsFeedback.text = "Permiso ya concedido"
             } else {
-                binding.tvSettingsFeedback.text = "Solicitando permiso..."
-                try {
-                    Shizuku.requestPermission(REQ_SHIZUKU)
-                } catch (t: Throwable) {
-                    binding.tvSettingsFeedback.text = "Error: ${t.message}"
-                }
+                Shizuku.requestPermission(REQ_SHIZUKU)
             }
         }
 
         binding.btnBatterySettings.setOnClickListener {
-            openBatteryAndBackgroundSettings()
-        }
-
-        binding.btnNotificationPerm.setOnClickListener {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-                if (granted) {
-                    binding.tvSettingsFeedback.text = "Permiso ya concedido."
-                } else {
-                    ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
-                }
-            } else {
-                binding.tvSettingsFeedback.text = "No se requiere en esta versión."
+            try {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                })
+            } catch (_: Throwable) {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                })
             }
         }
 
@@ -121,7 +92,7 @@ class SettingsActivity : AppCompatActivity() {
             val count = AppSettings.clearApkCache(this)
             DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_REFRESH_CACHE)
             refreshCacheSummary()
-            binding.tvSettingsFeedback.text = "Se eliminaron $count archivo(s)."
+            binding.tvSettingsFeedback.text = "Se borraron $count archivos"
         }
 
         refreshCacheSummary()
@@ -141,50 +112,28 @@ class SettingsActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun openBatteryAndBackgroundSettings() {
-        val intents = listOf(
-            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = Uri.parse("package:$packageName")
-            },
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.parse("package:$packageName")
-            }
-        )
-        for (intent in intents) {
-            try {
-                startActivity(intent)
-                return
-            } catch (_: Throwable) {}
-        }
-    }
-
     private fun refreshEnvStatus() {
         val alive = Shizuku.pingBinder()
-        val shizukuGranted = alive && runCatching {
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-        }.getOrDefault(false)
-
+        val granted = alive && runCatching { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
+        
         val pm = getSystemService(POWER_SERVICE) as PowerManager
-        val ignoringBattery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            pm.isIgnoringBatteryOptimizations(packageName)
-        } else true
+        val battery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pm.isIgnoringBatteryOptimizations(packageName) else true
 
-        val shizukuTxt = when {
-            !alive -> "Desconectado"
-            shizukuGranted -> "Autorizado"
-            else -> "Sin permiso"
+        val status = when {
+            !alive -> "❌ Shizuku desconectado"
+            granted -> "✅ Shizuku listo"
+            else -> "⚠️ Shizuku sin permiso"
         }
-        val batteryTxt = if (ignoringBattery) "Sin restricciones" else "Optimizada"
-        binding.tvEnvStatus.text = "Shizuku: $shizukuTxt\nBatería: $batteryTxt"
+        val bat = if (battery) "🔋 Batería sin restricciones" else "⚡ Batería optimizada"
+        binding.tvEnvStatus.text = "$status\n$bat"
     }
 
     private fun refreshCacheSummary() {
         val (count, bytes) = AppSettings.getCacheSummary(this)
-        binding.tvCacheSummary.text = "Archivos: $count | Tamaño: ${AppSettings.formatBytes(bytes)}"
+        binding.tvCacheSummary.text = "$count archivos • ${AppSettings.formatBytes(bytes)}"
     }
 
     companion object {
         private const val REQ_SHIZUKU = 2001
-        private const val REQ_NOTIF = 2002
     }
 }

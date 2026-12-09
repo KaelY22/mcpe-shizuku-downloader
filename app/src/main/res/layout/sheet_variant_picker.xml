@@ -5,13 +5,13 @@
     android:layout_height="wrap_content"
     android:background="@color/mcpe_bg"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="24dp">
 
     <View
-        android:layout_width="36dp"
+        android:layout_width="40dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="20dp"
         android:background="@color/mcpe_stroke" />
 
     <TextView
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:text="Seleccionar variante"
         android:textColor="@color/mcpe_text_primary"
-        android:textSize="20sp"
+        android:textSize="24sp"
         android:textStyle="bold" />
 
     <TextView
@@ -28,8 +28,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="16dp"
-        android:text="Elige cómo deseas instalar esta versión"
+        android:layout_marginBottom="20dp"
+        android:text="Elige el tipo de instalación"
         android:textColor="@color/mcpe_text_secondary"
         android:textSize="14sp" />
 
@@ -42,9 +42,11 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConfirmSheetDownload"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="20dp"
         android:text="Descargar e instalar"
-        app:cornerRadius="14dp" />
+        android:textSize="16sp"
+        app:cornerRadius="16dp"
+        app:icon="@drawable/ic_download" />
 
 </LinearLayout>
