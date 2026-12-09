@@ -29,7 +29,7 @@
             android:layout_marginBottom="16dp"
             android:hint="Buscar versión..."
             app:backgroundTint="@color/mcpe_surface_variant"
-            app:cornerRadius="28dp"
+            app:cornerRadius="28dp" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -56,7 +56,6 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp"/>
 
-            <!-- Tarjeta Release (Gradiente) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardRelease"
                 android:layout_width="match_parent"
@@ -110,7 +109,6 @@
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tarjeta Beta (Gradiente) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBeta"
                 android:layout_width="match_parent"
@@ -163,7 +161,6 @@
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Estado (Pill) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -218,7 +215,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Panel de Descarga Flotante -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/downloadPanel"
         android:layout_width="match_parent"
