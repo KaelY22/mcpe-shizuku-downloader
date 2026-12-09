@@ -16,20 +16,40 @@ import androidx.core.view.WindowInsetsCompat
 import com.nixsys.mcpetool.data.AppSettings
 import com.nixsys.mcpetool.databinding.ActivitySettingsBinding
 import com.nixsys.mcpetool.service.DownloadForegroundService
-import com.nixsys.mcpetool.shizuku.ShizukuInstaller
 import rikka.shizuku.Shizuku
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
 
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        runOnUiThread {
+            val granted = runCatching {
+                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            }.getOrDefault(false)
+            binding.tvSettingsFeedback.text = if (granted) {
+                "Binder conectado y permiso de Shizuku concedido."
+            } else {
+                "Binder conectado. Ya puedes pedir permiso de Shizuku."
+            }
+        }
+    }
+
+    private val binderDeadListener = Shizuku.OnBinderDeadListener {
+        runOnUiThread {
+            binding.tvSettingsFeedback.text = "Binder de Shizuku desconectado."
+        }
+    }
+
     private val shizukuListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == REQ_SHIZUKU) {
-            val ok = grantResult == PackageManager.PERMISSION_GRANTED
-            binding.tvSettingsFeedback.text = if (ok) {
-                "Permiso de Shizuku concedido."
-            } else {
-                "Permiso de Shizuku denegado."
+            runOnUiThread {
+                val ok = grantResult == PackageManager.PERMISSION_GRANTED
+                binding.tvSettingsFeedback.text = if (ok) {
+                    "Permiso de Shizuku concedido."
+                } else {
+                    "Permiso de Shizuku denegado (result=$grantResult)."
+                }
             }
         }
     }
@@ -47,6 +67,9 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.toolbarSettings.setNavigationOnClickListener { finish() }
+
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(shizukuListener)
 
         binding.cbAutoCheckStartup.isChecked = AppSettings.isAutoCheckStartup(this)
@@ -69,15 +92,27 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.btnCheckShizukuPerm.setOnClickListener {
-            if (!Shizuku.pingBinder()) {
-                binding.tvSettingsFeedback.text = "Shizuku no está activo."
+            val alive = Shizuku.pingBinder()
+            val ver = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
+            if (!alive) {
+                binding.tvSettingsFeedback.text =
+                    "Sin binder (pingBinder=false, ver=$ver). Revisa <queries> / ShizukuProvider o reabre Shizuku."
                 return@setOnClickListener
             }
-            if (ShizukuInstaller.isShizukuReady()) {
-                binding.tvSettingsFeedback.text = "Shizuku ya tiene permiso concedido."
+            if (Shizuku.isPreV11()) {
+                binding.tvSettingsFeedback.text = "Versión de Shizuku antigua (pre-v11) no soportada."
+                return@setOnClickListener
+            }
+            val granted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                binding.tvSettingsFeedback.text = "Shizuku ya tiene permiso concedido (v$ver)."
             } else {
-                binding.tvSettingsFeedback.text = "Solicitando permiso de Shizuku..."
-                ShizukuInstaller.requestPermissionIfNeeded(REQ_SHIZUKU)
+                binding.tvSettingsFeedback.text = "Solicitando permiso de Shizuku (v$ver)..."
+                try {
+                    Shizuku.requestPermission(REQ_SHIZUKU)
+                } catch (t: Throwable) {
+                    binding.tvSettingsFeedback.text = "Error al pedir permiso: ${t.javaClass.simpleName}: ${t.message}"
+                }
             }
         }
 
@@ -121,6 +156,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        Shizuku.removeBinderReceivedListener(binderReceivedListener)
+        Shizuku.removeBinderDeadListener(binderDeadListener)
         Shizuku.removeRequestPermissionResultListener(shizukuListener)
         super.onDestroy()
     }
