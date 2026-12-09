@@ -1,4 +1,4 @@
-package com.nixsys.mcpetool.data
+package com.nixsys.mcpeinstaller.data
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

@@ -1,4 +1,4 @@
-package com.nixsys.mcpetool.service
+package com.nixsys.mcpeinstaller.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,12 +11,12 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.nixsys.mcpetool.data.AppSettings
-import com.nixsys.mcpetool.data.McpeScraper
-import com.nixsys.mcpetool.data.ParsedQuery
-import com.nixsys.mcpetool.data.ReleaseChannel
-import com.nixsys.mcpetool.shizuku.ShizukuInstaller
-import com.nixsys.mcpetool.ui.MainActivity
+import com.nixsys.mcpeinstaller.data.AppSettings
+import com.nixsys.mcpeinstaller.data.McpeScraper
+import com.nixsys.mcpeinstaller.data.ParsedQuery
+import com.nixsys.mcpeinstaller.data.ReleaseChannel
+import com.nixsys.mcpeinstaller.shizuku.ShizukuInstaller
+import com.nixsys.mcpeinstaller.ui.MainActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -324,10 +324,10 @@ class DownloadForegroundService : Service() {
         const val CHANNEL_ID = "mcpe_download_channel"
         const val NOTIF_ID = 2048
 
-        const val ACTION_START = "com.nixsys.mcpetool.action.START"
-        const val ACTION_CANCEL = "com.nixsys.mcpetool.action.CANCEL"
-        const val ACTION_CLEAR_LOGS = "com.nixsys.mcpetool.action.CLEAR_LOGS"
-        const val ACTION_REFRESH_CACHE = "com.nixsys.mcpetool.action.REFRESH_CACHE"
+        const val ACTION_START = "com.nixsys.mcpeinstaller.action.START"
+        const val ACTION_CANCEL = "com.nixsys.mcpeinstaller.action.CANCEL"
+        const val ACTION_CLEAR_LOGS = "com.nixsys.mcpeinstaller.action.CLEAR_LOGS"
+        const val ACTION_REFRESH_CACHE = "com.nixsys.mcpeinstaller.action.REFRESH_CACHE"
 
         const val EXTRA_PREFIX = "extra_prefix"
         const val EXTRA_VERSION = "extra_version"

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/mcpe_surface"
+    android:background="@color/mcpe_bg"
     android:orientation="vertical"
     android:padding="20dp">
 
@@ -11,7 +11,7 @@
         android:layout_width="36dp"
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="14dp"
+        android:layout_marginBottom="16dp"
         android:background="@color/mcpe_stroke" />
 
     <TextView
@@ -20,47 +20,24 @@
         android:layout_height="wrap_content"
         android:text="Seleccionar variante"
         android:textColor="@color/mcpe_text_primary"
-        android:textSize="18sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvSheetSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"
         android:text="Elige cómo deseas instalar esta versión"
         android:textColor="@color/mcpe_text_secondary"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
-    <Spinner
-        android:id="@+id/spSheetVariant"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="14dp"
-        android:background="@color/mcpe_surface_variant"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp" />
-
-    <com.google.android.material.card.MaterialCardView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvVariants"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        app:cardBackgroundColor="@color/mcpe_surface_variant"
-        app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/mcpe_stroke"
-        app:strokeWidth="1dp">
-
-        <TextView
-            android:id="@+id/tvVariantDetail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:lineSpacingExtra="3dp"
-            android:padding="12dp"
-            android:text="Detalles de la variante seleccionada."
-            android:textColor="@color/mcpe_text_secondary"
-            android:textSize="12sp" />
-    </com.google.android.material.card.MaterialCardView>
+        android:maxHeight="400dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConfirmSheetDownload"

@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.nixsys.mcpetool"
+    namespace = "com.nixsys.mcpeinstaller"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.nixsys.mcpetool"
+        applicationId = "com.nixsys.mcpeinstaller"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

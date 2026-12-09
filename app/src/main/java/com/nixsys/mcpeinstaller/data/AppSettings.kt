@@ -1,4 +1,4 @@
-package com.nixsys.mcpetool.data
+package com.nixsys.mcpeinstaller.data
 
 import android.content.Context
 import java.io.File

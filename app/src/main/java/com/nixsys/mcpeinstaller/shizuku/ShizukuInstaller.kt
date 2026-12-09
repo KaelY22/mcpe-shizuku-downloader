@@ -1,4 +1,4 @@
-package com.nixsys.mcpetool.shizuku
+package com.nixsys.mcpeinstaller.shizuku
 
 import android.content.pm.PackageManager
 import android.os.IBinder

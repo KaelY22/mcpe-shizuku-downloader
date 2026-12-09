@@ -1,4 +1,4 @@
-package com.nixsys.mcpetool.data
+package com.nixsys.mcpeinstaller.data
 
 enum class ReleaseChannel(val prefix: String, val label: String) {
     RELEASE("r", "Release"),

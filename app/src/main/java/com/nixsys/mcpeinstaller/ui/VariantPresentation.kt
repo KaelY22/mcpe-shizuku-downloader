@@ -1,10 +1,10 @@
-package com.nixsys.mcpetool.ui
+package com.nixsys.mcpeinstaller.ui
 
-import com.nixsys.mcpetool.data.LatestVersions
-import com.nixsys.mcpetool.data.McpeScraper
-import com.nixsys.mcpetool.data.ParsedQuery
-import com.nixsys.mcpetool.data.ReleaseChannel
-import com.nixsys.mcpetool.data.VariantCatalog
+import com.nixsys.mcpeinstaller.data.LatestVersions
+import com.nixsys.mcpeinstaller.data.McpeScraper
+import com.nixsys.mcpeinstaller.data.ParsedQuery
+import com.nixsys.mcpeinstaller.data.ReleaseChannel
+import com.nixsys.mcpeinstaller.data.VariantCatalog
 
 object VariantPresentation {
 
