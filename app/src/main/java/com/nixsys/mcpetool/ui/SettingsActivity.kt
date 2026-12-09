@@ -1,11 +1,13 @@
 package com.nixsys.mcpetool.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +26,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         runOnUiThread {
+            refreshEnvStatus()
             val granted = runCatching {
                 Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             }.getOrDefault(false)
@@ -37,6 +40,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         runOnUiThread {
+            refreshEnvStatus()
             binding.tvSettingsFeedback.text = "Binder de Shizuku desconectado."
         }
     }
@@ -44,6 +48,7 @@ class SettingsActivity : AppCompatActivity() {
     private val shizukuListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
         if (requestCode == REQ_SHIZUKU) {
             runOnUiThread {
+                refreshEnvStatus()
                 val ok = grantResult == PackageManager.PERMISSION_GRANTED
                 binding.tvSettingsFeedback.text = if (ok) {
                     "Permiso de Shizuku concedido."
@@ -96,7 +101,7 @@ class SettingsActivity : AppCompatActivity() {
             val ver = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
             if (!alive) {
                 binding.tvSettingsFeedback.text =
-                    "Sin binder (pingBinder=false, ver=$ver). Revisa <queries> / ShizukuProvider o reabre Shizuku."
+                    "Sin binder (pingBinder=false, ver=$ver). Abre Shizuku primero."
                 return@setOnClickListener
             }
             if (Shizuku.isPreV11()) {
@@ -148,11 +153,13 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         refreshCacheSummary()
+        refreshEnvStatus()
     }
 
     override fun onResume() {
         super.onResume()
         refreshCacheSummary()
+        refreshEnvStatus()
     }
 
     override fun onDestroy() {
@@ -178,6 +185,28 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: Throwable) {
             }
         }
+    }
+
+    private fun refreshEnvStatus() {
+        val alive = Shizuku.pingBinder()
+        val shizukuGranted = alive && runCatching {
+            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        }.getOrDefault(false)
+
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val ignoringBattery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pm.isIgnoringBatteryOptimizations(packageName)
+        } else {
+            true
+        }
+
+        val shizukuTxt = when {
+            !alive -> "No conectado"
+            shizukuGranted -> "Autorizado"
+            else -> "Sin permiso"
+        }
+        val batteryTxt = if (ignoringBattery) "Sin restricciones" else "Optimizada"
+        binding.tvEnvStatus.text = "Shizuku: $shizukuTxt\nBatería: $batteryTxt"
     }
 
     private fun refreshCacheSummary() {

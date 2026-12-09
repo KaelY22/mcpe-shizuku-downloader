@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_bg">#16121E</color>
+    <color name="mcpe_bg">#121016</color>
+    <color name="mcpe_surface">#1C1924</color>
+    <color name="mcpe_surface_variant">#262230</color>
+    <color name="mcpe_stroke">#332D42</color>
+    <color name="mcpe_primary">#9C84EC</color>
+    <color name="mcpe_on_primary">#161026</color>
+    <color name="mcpe_text_primary">#F2EFF7</color>
+    <color name="mcpe_text_secondary">#B7B0C7</color>
+    <color name="mcpe_ok">#6EE7B7</color>
+    <color name="mcpe_warn">#FBBF24</color>
+</resources>

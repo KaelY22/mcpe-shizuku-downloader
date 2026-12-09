@@ -1,6 +1,9 @@
 package com.nixsys.mcpetool.ui
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -8,6 +11,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -44,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         applySystemInsets()
         setupDrawer()
         setupVariantSpinner()
+        setupChips()
         setupDebugSection()
         requestNotificationsIfNeeded()
 
@@ -110,6 +115,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupChips() {
+        binding.chipPrefixRelease.setOnClickListener {
+            val current = binding.etSearch.text?.toString().orEmpty().trim()
+            val cleaned = current.removePrefix("r:").removePrefix("b:")
+            val next = "r:$cleaned"
+            binding.etSearch.setText(next)
+            binding.etSearch.setSelection(next.length)
+        }
+        binding.chipPrefixBeta.setOnClickListener {
+            val current = binding.etSearch.text?.toString().orEmpty().trim()
+            val cleaned = current.removePrefix("r:").removePrefix("b:")
+            val next = "b:$cleaned"
+            binding.etSearch.setText(next)
+            binding.etSearch.setSelection(next.length)
+        }
+    }
+
     private fun requestNotificationsIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -152,6 +174,16 @@ class MainActivity : AppCompatActivity() {
             val visible = binding.debugSection.visibility == View.VISIBLE
             binding.debugSection.visibility = if (visible) View.GONE else View.VISIBLE
             binding.btnToggleDebug.text = if (visible) "Mostrar Log Debug" else "Ocultar Log Debug"
+        }
+        binding.btnCopyDebug.setOnClickListener {
+            val text = binding.tvDebugLog.text?.toString().orEmpty()
+            if (text.isBlank()) {
+                Toast.makeText(this, "El log está vacío", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("MCPE Tool Log", text))
+            Toast.makeText(this, "Log copiado", Toast.LENGTH_SHORT).show()
         }
         binding.btnClearDebug.setOnClickListener {
             DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_CLEAR_LOGS)
@@ -211,23 +243,26 @@ class MainActivity : AppCompatActivity() {
     private fun observeServiceState() {
         lifecycleScope.launch {
             DownloadForegroundService.state.collect { st ->
-                    if (st.isRunning || st.isCancelling) {
-                        binding.tvStatus.text = st.mainStatus
-                    } else if (!isCheckingVersions) {
-                        binding.tvStatus.text = st.mainStatus.ifBlank { idleStatusText() }
-                    }
-
-                    binding.progressBar.progress = st.progressPercent.coerceIn(0, 100)
-                    if (st.hasPartial && !st.isRunning) {
-                        binding.tvProgressLabel.text =
-                            "Parcial disponible: ${AppSettings.formatBytes(st.partialBytes)} (listo para reanudar)"
-                    } else {
-                        binding.tvProgressLabel.text = st.progressLabel
-                    }
-
-                    binding.tvDebugLog.text = st.debugLines.joinToString("\n")
-                    updateControlsEnabled()
+                if (st.isRunning || st.isCancelling) {
+                    binding.tvStatus.text = st.mainStatus
+                } else if (!isCheckingVersions) {
+                    binding.tvStatus.text = st.mainStatus.ifBlank { idleStatusText() }
                 }
+
+                binding.progressBar.progress = st.progressPercent.coerceIn(0, 100)
+                if (st.hasPartial && !st.isRunning) {
+                    binding.tvProgressLabel.text =
+                        "Parcial disponible: ${AppSettings.formatBytes(st.partialBytes)} (listo para reanudar)"
+                } else {
+                    binding.tvProgressLabel.text = st.progressLabel
+                }
+
+                binding.tvDebugLog.text = st.debugLines.joinToString("\n")
+                binding.scrollDebug.post {
+                    binding.scrollDebug.fullScroll(View.FOCUS_DOWN)
+                }
+                updateControlsEnabled()
+            }
         }
     }
 
