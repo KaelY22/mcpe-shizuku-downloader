@@ -38,11 +38,15 @@ class VariantAdapter(
             }
 
             binding.cardVariant.setOnClickListener {
-                val previous = selectedPosition
-                selectedPosition = bindingAdapterPosition
-                notifyItemChanged(previous)
-                notifyItemChanged(selectedPosition)
-                onVariantSelected(variantNum)
+                // Usamos absoluteAdapterPosition para evitar el error de compilación
+                val currentPos = absoluteAdapterPosition
+                if (currentPos != RecyclerView.NO_POSITION) {
+                    val previous = selectedPosition
+                    selectedPosition = currentPos
+                    notifyItemChanged(previous)
+                    notifyItemChanged(selectedPosition)
+                    onVariantSelected(variants[currentPos])
+                }
             }
         }
     }
