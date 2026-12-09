@@ -28,7 +28,6 @@ class VariantAdapter(
             binding.tvVariantDesc.text = VariantPresentation.cleanDescription(variantNum)
             binding.rbVariant.isChecked = isSelected
 
-            // Cambiar el borde si está seleccionado
             if (isSelected) {
                 binding.cardVariant.strokeColor = binding.root.context.getColor(com.nixsys.mcpeinstaller.R.color.mcpe_primary)
                 binding.cardVariant.strokeWidth = 4
@@ -38,8 +37,7 @@ class VariantAdapter(
             }
 
             binding.cardVariant.setOnClickListener {
-                // Usamos absoluteAdapterPosition para evitar el error de compilación
-                val currentPos = absoluteAdapterPosition
+                val currentPos = bindingAdapterPosition
                 if (currentPos != RecyclerView.NO_POSITION) {
                     val previous = selectedPosition
                     selectedPosition = currentPos

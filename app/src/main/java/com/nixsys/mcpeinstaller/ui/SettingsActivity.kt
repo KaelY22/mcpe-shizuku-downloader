@@ -1,9 +1,6 @@
 package com.nixsys.mcpeinstaller.ui
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -11,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -19,11 +15,9 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.lifecycleScope
 import com.nixsys.mcpeinstaller.data.AppSettings
 import com.nixsys.mcpeinstaller.databinding.ActivitySettingsBinding
 import com.nixsys.mcpeinstaller.service.DownloadForegroundService
-import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 
 class SettingsActivity : AppCompatActivity() {
@@ -33,14 +27,7 @@ class SettingsActivity : AppCompatActivity() {
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         runOnUiThread {
             refreshEnvStatus()
-            val granted = runCatching {
-                Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-            }.getOrDefault(false)
-            binding.tvSettingsFeedback.text = if (granted) {
-                "Servicio conectado y permiso de Shizuku concedido."
-            } else {
-                "Servicio conectado. Ya puedes solicitar el permiso."
-            }
+            binding.tvSettingsFeedback.text = "Servicio conectado."
         }
     }
 
@@ -56,11 +43,7 @@ class SettingsActivity : AppCompatActivity() {
             runOnUiThread {
                 refreshEnvStatus()
                 val ok = grantResult == PackageManager.PERMISSION_GRANTED
-                binding.tvSettingsFeedback.text = if (ok) {
-                    "Permiso de Shizuku concedido."
-                } else {
-                    "Permiso de Shizuku denegado (código $grantResult)."
-                }
+                binding.tvSettingsFeedback.text = if (ok) "Permiso concedido" else "Permiso denegado"
             }
         }
     }
@@ -83,45 +66,36 @@ class SettingsActivity : AppCompatActivity() {
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(shizukuListener)
 
-        binding.cbAutoCheckStartup.isChecked = AppSettings.isAutoCheckStartup(this)
-        binding.cbAutoResume.isChecked = AppSettings.isAutoResumeEnabled(this)
-        binding.cbDeleteAfterInstall.isChecked = AppSettings.isDeleteApkAfterInstall(this)
+        // Configurar Switches
+        binding.swAutoCheckStartup.isChecked = AppSettings.isAutoCheckStartup(this)
+        binding.swAutoResume.isChecked = AppSettings.isAutoResumeEnabled(this)
+        binding.swDeleteAfterInstall.isChecked = AppSettings.isDeleteApkAfterInstall(this)
 
-        binding.cbAutoCheckStartup.setOnCheckedChangeListener { _, checked ->
+        binding.swAutoCheckStartup.setOnCheckedChangeListener { _, checked ->
             AppSettings.setAutoCheckStartup(this, checked)
-            binding.tvSettingsFeedback.text = "Comprobar al abrir: ${if (checked) "activado" else "desactivado"}"
         }
-
-        binding.cbAutoResume.setOnCheckedChangeListener { _, checked ->
+        binding.swAutoResume.setOnCheckedChangeListener { _, checked ->
             AppSettings.setAutoResumeEnabled(this, checked)
-            binding.tvSettingsFeedback.text = "Reanudación automática: ${if (checked) "activada" else "desactivada"}"
         }
-
-        binding.cbDeleteAfterInstall.setOnCheckedChangeListener { _, checked ->
+        binding.swDeleteAfterInstall.setOnCheckedChangeListener { _, checked ->
             AppSettings.setDeleteApkAfterInstall(this, checked)
-            binding.tvSettingsFeedback.text = "Borrar APK tras instalar: ${if (checked) "activado" else "desactivado"}"
         }
 
         binding.btnCheckShizukuPerm.setOnClickListener {
             val alive = Shizuku.pingBinder()
-            val ver = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
             if (!alive) {
-                binding.tvSettingsFeedback.text = "Shizuku no responde. Abre Shizuku primero."
-                return@setOnClickListener
-            }
-            if (Shizuku.isPreV11()) {
-                binding.tvSettingsFeedback.text = "Versión de Shizuku no compatible (requiere v11+)."
+                binding.tvSettingsFeedback.text = "Shizuku no responde."
                 return@setOnClickListener
             }
             val granted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             if (granted) {
-                binding.tvSettingsFeedback.text = "Permiso de Shizuku ya concedido (v$ver)."
+                binding.tvSettingsFeedback.text = "Permiso ya concedido."
             } else {
-                binding.tvSettingsFeedback.text = "Solicitando permiso de Shizuku..."
+                binding.tvSettingsFeedback.text = "Solicitando permiso..."
                 try {
                     Shizuku.requestPermission(REQ_SHIZUKU)
                 } catch (t: Throwable) {
-                    binding.tvSettingsFeedback.text = "Error al solicitar permiso: ${t.message}"
+                    binding.tvSettingsFeedback.text = "Error: ${t.message}"
                 }
             }
         }
@@ -132,21 +106,14 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.btnNotificationPerm.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
+                val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
                 if (granted) {
-                    binding.tvSettingsFeedback.text = "Permiso de notificaciones ya concedido."
+                    binding.tvSettingsFeedback.text = "Permiso ya concedido."
                 } else {
-                    ActivityCompat.requestPermissions(
-                        this,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        REQ_NOTIF
-                    )
+                    ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
                 }
             } else {
-                binding.tvSettingsFeedback.text = "No se requiere permiso adicional en esta versión de Android."
+                binding.tvSettingsFeedback.text = "No se requiere en esta versión."
             }
         }
 
@@ -154,52 +121,11 @@ class SettingsActivity : AppCompatActivity() {
             val count = AppSettings.clearApkCache(this)
             DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_REFRESH_CACHE)
             refreshCacheSummary()
-            binding.tvSettingsFeedback.text = "Se eliminaron $count archivo(s) de caché."
+            binding.tvSettingsFeedback.text = "Se eliminaron $count archivo(s)."
         }
 
-        setupActivityLogSection()
         refreshCacheSummary()
         refreshEnvStatus()
-    }
-
-    private fun setupActivityLogSection() {
-        binding.btnToggleActivityLog.setOnClickListener {
-            val visible = binding.scrollActivityLog.visibility == View.VISIBLE
-            binding.scrollActivityLog.visibility = if (visible) View.GONE else View.VISIBLE
-            binding.btnToggleActivityLog.text = if (visible) "Mostrar" else "Ocultar"
-            if (!visible) {
-                binding.scrollActivityLog.post {
-                    binding.scrollActivityLog.fullScroll(View.FOCUS_DOWN)
-                }
-            }
-        }
-
-        binding.btnCopyActivityLog.setOnClickListener {
-            val text = binding.tvActivityLog.text?.toString().orEmpty()
-            if (text.isBlank()) {
-                Toast.makeText(this, "No hay registro para copiar", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("MCPE Tool Registro", text))
-            Toast.makeText(this, "Registro copiado", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnClearActivityLog.setOnClickListener {
-            DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_CLEAR_LOGS)
-            binding.tvSettingsFeedback.text = "Registro limpiado."
-        }
-
-        lifecycleScope.launch {
-            DownloadForegroundService.state.collect { st ->
-                binding.tvActivityLog.text = st.debugLines.joinToString("\n")
-                if (binding.scrollActivityLog.visibility == View.VISIBLE) {
-                    binding.scrollActivityLog.post {
-                        binding.scrollActivityLog.fullScroll(View.FOCUS_DOWN)
-                    }
-                }
-            }
-        }
     }
 
     override fun onResume() {
@@ -228,8 +154,7 @@ class SettingsActivity : AppCompatActivity() {
             try {
                 startActivity(intent)
                 return
-            } catch (_: Throwable) {
-            }
+            } catch (_: Throwable) {}
         }
     }
 
@@ -239,12 +164,10 @@ class SettingsActivity : AppCompatActivity() {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
 
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
         val ignoringBattery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             pm.isIgnoringBatteryOptimizations(packageName)
-        } else {
-            true
-        }
+        } else true
 
         val shizukuTxt = when {
             !alive -> "Desconectado"

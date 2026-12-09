@@ -7,7 +7,7 @@
     android:background="@color/mcpe_bg"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarSettings"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
@@ -49,17 +49,17 @@
                         android:layout_height="wrap_content"
                         android:text="Estado del sistema"
                         android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvEnvStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:text="Comprobando..."
                         android:textColor="@color/mcpe_text_secondary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -83,17 +83,17 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Permisos y segundo plano"
+                        android:text="Permisos"
                         android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="12dp"/>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCheckShizukuPerm"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Comprobar / Pedir permiso Shizuku"
+                        android:text="Comprobar permiso Shizuku"
                         app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -102,7 +102,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Ajustes de batería / segundo plano"
+                        android:text="Ajustes de batería"
                         app:cornerRadius="12dp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -138,32 +138,66 @@
                         android:layout_height="wrap_content"
                         android:text="Comportamiento"
                         android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp"/>
 
-                    <CheckBox
-                        android:id="@+id/cbAutoCheckStartup"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Comprobar últimas versiones al abrir"
-                        android:textColor="@color/mcpe_text_primary" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Comprobar al abrir"
+                            android:textColor="@color/mcpe_text_primary"
+                            android:textSize="14sp" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swAutoCheckStartup"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
 
-                    <CheckBox
-                        android:id="@+id/cbAutoResume"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Reintentar y reanudar automáticamente ante cortes/503"
-                        android:textColor="@color/mcpe_text_primary" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Reanudar automáticamente"
+                            android:textColor="@color/mcpe_text_primary"
+                            android:textSize="14sp" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swAutoResume"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
 
-                    <CheckBox
-                        android:id="@+id/cbDeleteAfterInstall"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Borrar APK de caché tras instalar correctamente"
-                        android:textColor="@color/mcpe_text_primary" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingVertical="8dp">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Borrar APK tras instalar"
+                            android:textColor="@color/mcpe_text_primary"
+                            android:textSize="14sp" />
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swDeleteAfterInstall"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -187,9 +221,9 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Almacenamiento en caché"
+                        android:text="Almacenamiento"
                         android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -199,101 +233,16 @@
                         android:layout_marginTop="6dp"
                         android:text="Archivos: 0 | Tamaño: 0.0 MB"
                         android:textColor="@color/mcpe_text_secondary"
-                        android:textSize="13sp" />
+                        android:textSize="14sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnClearCache"
                         style="@style/Widget.Material3.Button.TonalButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="Borrar APKs y archivos .part"
+                        android:layout_marginTop="12dp"
+                        android:text="Limpiar caché"
                         app:cornerRadius="12dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Registro de actividad / diagnóstico (movido desde la pantalla principal) -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/mcpe_surface"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/mcpe_stroke"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Registro de actividad"
-                        android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnToggleActivityLog"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:text="Mostrar"
-                            app:cornerRadius="12dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnCopyActivityLog"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:text="Copiar"
-                            app:cornerRadius="12dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnClearActivityLog"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:text="Limpiar"
-                            app:cornerRadius="12dp" />
-                    </LinearLayout>
-
-                    <ScrollView
-                        android:id="@+id/scrollActivityLog"
-                        android:layout_width="match_parent"
-                        android:layout_height="180dp"
-                        android:layout_marginTop="10dp"
-                        android:background="@color/mcpe_surface_variant"
-                        android:padding="10dp"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/tvActivityLog"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text=""
-                            android:textColor="@color/mcpe_text_secondary"
-                            android:textIsSelectable="true"
-                            android:textSize="11sp" />
-                    </ScrollView>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -301,10 +250,11 @@
                 android:id="@+id/tvSettingsFeedback"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:text=""
                 android:textColor="@color/mcpe_primary"
-                android:textSize="12sp" />
+                android:textSize="13sp"
+                android:gravity="center" />
 
         </LinearLayout>
     </ScrollView>
