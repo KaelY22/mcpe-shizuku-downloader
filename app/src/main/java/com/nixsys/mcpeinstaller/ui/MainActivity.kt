@@ -3,6 +3,7 @@ package com.nixsys.mcpeinstaller.ui
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -16,7 +17,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.nixsys.mcpeinstaller.R
@@ -27,7 +27,6 @@ import com.nixsys.mcpeinstaller.data.ParsedQuery
 import com.nixsys.mcpeinstaller.data.ReleaseChannel
 import com.nixsys.mcpeinstaller.databinding.ActivityMainBinding
 import com.nixsys.mcpeinstaller.service.DownloadForegroundService
-import com.nixsys.mcpeinstaller.shizuku.ShizukuInstaller
 import kotlinx.coroutines.launch
 import android.widget.TextView
 
@@ -59,12 +58,14 @@ class MainActivity : AppCompatActivity() {
             enqueueTask(pending, selectedVariant, allowResume = true)
         }
 
+        binding.btnCheckUpdatesCard.setOnClickListener {
+            checkLatestVersions()
+        }
+
         observeServiceState()
 
         if (AppSettings.isAutoCheckStartup(this)) {
             checkLatestVersions()
-        } else {
-            refreshIdleStatus()
         }
     }
 
@@ -72,9 +73,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         selectedVariant = AppSettings.getVariant(this)
         DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_REFRESH_CACHE)
-        if (!isCheckingVersions && !DownloadForegroundService.state.value.isRunning) {
-            refreshIdleStatus()
-        }
+        updateUpdateCardState()
     }
 
     private fun applySystemInsets() {
@@ -102,9 +101,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupSearchBar() {
-        binding.searchBar.setOnClickListener {
-            showSearchDialog()
-        }
+        binding.searchBar.setOnClickListener { showSearchDialog() }
     }
 
     private fun showSearchDialog() {
@@ -119,7 +116,7 @@ class MainActivity : AppCompatActivity() {
                 val raw = input.text.toString()
                 val internalQuery = normalizeSearchToInternal(raw)
                 VariantPresentation.resolveInput(internalQuery, latestVersions).fold(
-                    onSuccess = { parsed -> enqueueTask(parsed, selectedVariant, allowResume = true) },
+                    onSuccess = { parsed -> openVariantDialog(parsed, "Búsqueda") },
                     onFailure = { err -> Toast.makeText(this, err.message, Toast.LENGTH_SHORT).show() }
                 )
             }
@@ -139,51 +136,43 @@ class MainActivity : AppCompatActivity() {
     private fun setupChannelCards() {
         binding.cardRelease.setOnClickListener {
             val ver = latestVersions.latestRelease
-            if (ver == null) {
-                checkLatestVersions()
-                return@setOnClickListener
-            }
-            openVariantSheet(ParsedQuery(ReleaseChannel.RELEASE, ver), "Última Release")
+            if (ver == null) { checkLatestVersions(); return@setOnClickListener }
+            openVariantDialog(ParsedQuery(ReleaseChannel.RELEASE, ver), "Última Release")
         }
 
         binding.cardBeta.setOnClickListener {
             val ver = latestVersions.latestBeta
-            if (ver == null) {
-                checkLatestVersions()
-                return@setOnClickListener
-            }
-            openVariantSheet(ParsedQuery(ReleaseChannel.BETA, ver), "Última Beta")
+            if (ver == null) { checkLatestVersions(); return@setOnClickListener }
+            openVariantDialog(ParsedQuery(ReleaseChannel.BETA, ver), "Última Beta")
         }
     }
 
-    private fun openVariantSheet(query: ParsedQuery, channelLabel: String) {
+    private fun openVariantDialog(query: ParsedQuery, channelLabel: String) {
         if (DownloadForegroundService.state.value.isRunning) return
-        val dialog = BottomSheetDialog(this)
-        val sheetView = layoutInflater.inflate(R.layout.sheet_variant_picker, null)
-        dialog.setContentView(sheetView)
-
-        val tvTitle = sheetView.findViewById<TextView>(R.id.tvSheetTitle)
-        val tvSubtitle = sheetView.findViewById<TextView>(R.id.tvSheetSubtitle)
-        val rvVariants = sheetView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvVariants)
-        val btnConfirm = sheetView.findViewById<MaterialButton>(R.id.btnConfirmSheetDownload)
+        
+        val dialogView = layoutInflater.inflate(R.layout.dialog_variant_picker, null)
+        val tvTitle = dialogView.findViewById<TextView>(R.id.tvDialogTitle)
+        val tvSubtitle = dialogView.findViewById<TextView>(R.id.tvDialogSubtitle)
+        val rvVariants = dialogView.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvVariants)
+        val btnConfirm = dialogView.findViewById<MaterialButton>(R.id.btnConfirmDialogDownload)
 
         tvTitle.text = "$channelLabel · ${query.version}"
         tvSubtitle.text = "Canal ${if (query.channel == ReleaseChannel.BETA) "Beta" else "Release"}"
 
         var currentSelected = selectedVariant
         val variantsList = (1..9).toList()
-
-        val adapter = VariantAdapter(variantsList, currentSelected - 1) { variantNum ->
-            currentSelected = variantNum
-        }
-
+        val adapter = VariantAdapter(variantsList, currentSelected - 1) { variantNum -> currentSelected = variantNum }
+        
         rvVariants.layoutManager = LinearLayoutManager(this)
         rvVariants.adapter = adapter
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setView(dialogView)
+            .create()
 
         btnConfirm.setOnClickListener {
             selectedVariant = currentSelected
             AppSettings.setVariant(this, currentSelected)
-            refreshIdleStatus()
             dialog.dismiss()
             enqueueTask(query, currentSelected, allowResume = true)
         }
@@ -204,21 +193,55 @@ class MainActivity : AppCompatActivity() {
         if (isCheckingVersions) return
         lifecycleScope.launch {
             isCheckingVersions = true
-            updateControlsEnabled()
-            binding.tvStatus.text = "Comprobando versiones..."
+            binding.btnCheckUpdatesCard.isEnabled = false
+            binding.btnCheckUpdatesCard.text = "Comprobando..."
+            
             McpeScraper.fetchLatestVersions().fold(
                 onSuccess = { latest ->
                     latestVersions = latest
                     binding.tvReleaseVersion.text = latest.latestRelease ?: "---"
                     binding.tvBetaVersion.text = latest.latestBeta ?: "---"
-                    refreshIdleStatus()
+                    updateUpdateCardState()
                 },
                 onFailure = {
-                    binding.tvStatus.text = "Error al consultar versiones"
+                    binding.tvUpdateStatusTitle.text = "Error de conexión"
+                    binding.tvUpdateStatusDesc.text = "No se pudo comprobar la versión."
+                    binding.cardUpdateStatus.strokeColor = Color.RED
                 }
             )
             isCheckingVersions = false
-            updateControlsEnabled()
+            binding.btnCheckUpdatesCard.isEnabled = true
+            binding.btnCheckUpdatesCard.text = "Comprobar ahora"
+        }
+    }
+
+    private fun updateUpdateCardState() {
+        var installedVersion = "No instalado"
+        try {
+            val pInfo = packageManager.getPackageInfo("com.mojang.minecraftpe", 0)
+            installedVersion = pInfo.versionName ?: "Desconocida"
+        } catch (_: PackageManager.NameNotFoundException) {}
+
+        val latest = latestVersions.latestRelease
+        
+        if (installedVersion == "No instalado") {
+            binding.tvUpdateStatusTitle.text = "Minecraft no detectado"
+            binding.tvUpdateStatusDesc.text = "Instala cualquier versión para empezar."
+            binding.cardUpdateStatus.strokeColor = ContextCompat.getColor(this, R.color.mcpe_stroke)
+            binding.cardUpdateStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.mcpe_surface))
+        } else if (latest != null && installedVersion == latest) {
+            binding.tvUpdateStatusTitle.text = "¡Estás al día!"
+            binding.tvUpdateStatusDesc.text = "Tienes la última versión instalada ($installedVersion)."
+            binding.cardUpdateStatus.strokeColor = ContextCompat.getColor(this, R.color.mcpe_ok)
+            binding.cardUpdateStatus.setCardBackgroundColor(Color.parseColor("#1A34D399")) // Verde suave
+        } else if (latest != null && installedVersion != latest) {
+            binding.tvUpdateStatusTitle.text = "Actualización disponible"
+            binding.tvUpdateStatusDesc.text = "Instalada: $installedVersion | Última: $latest"
+            binding.cardUpdateStatus.strokeColor = Color.parseColor("#F87171") // Rojo
+            binding.cardUpdateStatus.setCardBackgroundColor(Color.parseColor("#1AF87171"))
+        } else {
+            binding.tvUpdateStatusTitle.text = "Estado desconocido"
+            binding.tvUpdateStatusDesc.text = "Comprueba las versiones de nuevo."
         }
     }
 
@@ -236,50 +259,22 @@ class MainActivity : AppCompatActivity() {
                     binding.downloadPanel.visibility = View.GONE
                 }
 
-                if (st.isRunning || st.isCancelling) {
-                    binding.tvStatus.text = sanitizeUserStatus(st.mainStatus)
-                } else if (!isCheckingVersions) {
-                    val cleaned = sanitizeUserStatus(st.mainStatus)
-                    binding.tvStatus.text = if (cleaned.isBlank()) idleStatusText() else cleaned
-                }
-
                 binding.tvDownloadTitle.text = if (st.isRunning) "Descargando..." else "Descarga pausada"
                 binding.progressBar.progress = st.progressPercent.coerceIn(0, 100)
                 
                 if (st.hasPartial && !st.isRunning) {
                     binding.tvProgressLabel.text = "Pausado: ${AppSettings.formatBytes(st.partialBytes)} guardados"
                 } else {
-                    binding.tvProgressLabel.text = sanitizeUserStatus(st.progressLabel)
+                    binding.tvProgressLabel.text = st.progressLabel
                 }
 
-                updateControlsEnabled()
+                val busy = isCheckingVersions || st.isRunning || st.isCancelling
+                binding.progressSpinner.visibility = if (busy) View.VISIBLE else View.GONE
+                binding.cardRelease.isEnabled = !busy
+                binding.cardBeta.isEnabled = !busy
+                binding.btnCancelDownload.isEnabled = st.isRunning && !st.isCancelling
+                binding.btnResumeDownload.isEnabled = !busy && st.hasPartial && st.pendingQuery != null
             }
         }
-    }
-
-    private fun sanitizeUserStatus(raw: String): String {
-        return raw.replace("Shizuku OK:", "Instalación correcta:").replace("binder", "servicio", ignoreCase = true).trim()
-    }
-
-    private fun refreshIdleStatus() {
-        if (!DownloadForegroundService.state.value.isRunning && !DownloadForegroundService.state.value.isCancelling) {
-            binding.tvStatus.text = idleStatusText()
-        }
-        binding.tvActiveVariantSummary.text = "Predeterminada: ${VariantPresentation.cleanTitle(selectedVariant)}"
-    }
-
-    private fun idleStatusText(): String {
-        val shizuku = if (ShizukuInstaller.isShizukuReady()) "Shizuku listo" else "Permiso de Shizuku pendiente"
-        return "$shizuku · Variante $selectedVariant"
-    }
-
-    private fun updateControlsEnabled() {
-        val st = DownloadForegroundService.state.value
-        val busy = isCheckingVersions || st.isRunning || st.isCancelling
-        binding.progressSpinner.visibility = if (busy) View.VISIBLE else View.GONE
-        binding.cardRelease.isEnabled = !busy
-        binding.cardBeta.isEnabled = !busy
-        binding.btnCancelDownload.isEnabled = st.isRunning && !st.isCancelling
-        binding.btnResumeDownload.isEnabled = !busy && st.hasPartial && st.pendingQuery != null
     }
 }

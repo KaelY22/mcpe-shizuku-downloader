@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/mcpe_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvDialogTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Seleccionar variante"
+        android:textColor="@color/mcpe_text_primary"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDialogSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"
+        android:text="Elige el tipo de instalación"
+        android:textColor="@color/mcpe_text_secondary"
+        android:textSize="14sp" />
+
+    <!-- RecyclerView más compacto -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvVariants"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxHeight="350dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnConfirmDialogDownload"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:text="Descargar e instalar"
+        android:textSize="16sp"
+        app:cornerRadius="14dp"
+        app:icon="@drawable/ic_download" />
+
+</LinearLayout>

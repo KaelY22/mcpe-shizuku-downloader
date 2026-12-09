@@ -37,7 +37,7 @@ object AppSettings {
     }
 
     fun isDeleteApkAfterInstall(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_DELETE_APK_AFTER_INSTALL, false)
+        prefs(context).getBoolean(KEY_DELETE_APK_AFTER_INSTALL, true)
 
     fun setDeleteApkAfterInstall(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_DELETE_APK_AFTER_INSTALL, enabled).apply()
