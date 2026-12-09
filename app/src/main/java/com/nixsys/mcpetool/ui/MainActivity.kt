@@ -112,7 +112,8 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 binding.tilSearch.error = null
                 val rawText = s?.toString().orEmpty().trim()
-                val suggestion = VariantPresentation.suggestQuery(rawText, latestVersions)
+                val normalized = normalizeSearchToInternal(rawText)
+                val suggestion = VariantPresentation.suggestQuery(normalized, latestVersions)
                 val alreadyHasLabel = rawText.startsWith("release ", ignoreCase = true) ||
                     rawText.startsWith("beta ", ignoreCase = true) ||
                     rawText.startsWith("r:", ignoreCase = true) ||
@@ -217,22 +218,23 @@ class MainActivity : AppCompatActivity() {
     private fun openVariantSheet(query: ParsedQuery, channelLabel: String) {
         if (DownloadForegroundService.state.value.isRunning) return
         val dialog = BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.sheet_variant_picker, null)
-        dialog.setContentView(view)
+        val sheetView = layoutInflater.inflate(R.layout.sheet_variant_picker, null)
+        dialog.setContentView(sheetView)
 
-        val tvTitle = view.findViewById<TextView>(R.id.tvSheetTitle)
-        val tvSubtitle = view.findViewById<TextView>(R.id.tvSheetSubtitle)
-        val spinner = view.findViewById<Spinner>(R.id.spSheetVariant)
-        val tvDetail = view.findViewById<TextView>(R.id.tvVariantDetail)
-        val btnConfirm = view.findViewById<MaterialButton>(R.id.btnConfirmSheetDownload)
+        val tvTitle = sheetView.findViewById<TextView>(R.id.tvSheetTitle)
+        val tvSubtitle = sheetView.findViewById<TextView>(R.id.tvSheetSubtitle)
+        val spinner = sheetView.findViewById<Spinner>(R.id.spSheetVariant)
+        val tvDetail = sheetView.findViewById<TextView>(R.id.tvVariantDetail)
+        val btnConfirm = sheetView.findViewById<MaterialButton>(R.id.btnConfirmSheetDownload)
 
         tvTitle.text = "$channelLabel · ${query.version}"
         tvSubtitle.text = "Canal ${if (query.channel == ReleaseChannel.BETA) "Beta" else "Release"}"
 
         val labels = (1..9).map { VariantPresentation.cleanTitle(it) }
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
-            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        }
+        val adapter = ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, labels)
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+
         val initialIdx = (selectedVariant - 1).coerceIn(0, 8)
         spinner.setSelection(initialIdx, false)
         tvDetail.text = VariantPresentation.cleanDescription(initialIdx + 1)
