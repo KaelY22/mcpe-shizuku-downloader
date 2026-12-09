@@ -30,8 +30,6 @@
             android:hint="Buscar versión..."
             app:backgroundTint="@color/mcpe_surface_variant"
             app:cornerRadius="28dp"
-            app:leadingIcon="@drawable/ic_search"
-            app:leadingIconTint="@color/mcpe_primary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
