@@ -15,9 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.nixsys.mcpetool.R
 import com.nixsys.mcpetool.data.AppSettings
 import com.nixsys.mcpetool.data.LatestVersions
@@ -212,8 +210,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun observeServiceState() {
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                DownloadForegroundService.state.collect { st ->
+            DownloadForegroundService.state.collect { st ->
                     if (st.isRunning || st.isCancelling) {
                         binding.tvStatus.text = st.mainStatus
                     } else if (!isCheckingVersions) {
@@ -231,7 +228,6 @@ class MainActivity : AppCompatActivity() {
                     binding.tvDebugLog.text = st.debugLines.joinToString("\n")
                     updateControlsEnabled()
                 }
-            }
         }
     }
 

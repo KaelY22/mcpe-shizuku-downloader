@@ -247,7 +247,7 @@ class DownloadForegroundService : Service() {
                 )
                 currentJob = null
                 stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelfResult(startId)
+                stopSelf()
             }
         }
     }
