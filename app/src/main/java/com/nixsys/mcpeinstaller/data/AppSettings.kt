@@ -11,6 +11,10 @@ object AppSettings {
     const val KEY_AUTO_CHECK_STARTUP = "auto_check_startup"
     const val KEY_AUTO_RESUME_RETRIES = "auto_resume_retries"
     const val KEY_DELETE_APK_AFTER_INSTALL = "delete_apk_after_install"
+    const val KEY_INSTALL_METHOD = "install_method"
+
+    const val INSTALL_METHOD_SHIZUKU = "shizuku"
+    const val INSTALL_METHOD_ANDROID = "android"
 
     fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -41,6 +45,16 @@ object AppSettings {
 
     fun setDeleteApkAfterInstall(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_DELETE_APK_AFTER_INSTALL, enabled).apply()
+    }
+
+    fun getInstallMethod(context: Context): String =
+        prefs(context).getString(KEY_INSTALL_METHOD, INSTALL_METHOD_SHIZUKU)
+            ?.takeIf { it == INSTALL_METHOD_SHIZUKU || it == INSTALL_METHOD_ANDROID }
+            ?: INSTALL_METHOD_SHIZUKU
+
+    fun setInstallMethod(context: Context, method: String) {
+        val safeMethod = if (method == INSTALL_METHOD_ANDROID) INSTALL_METHOD_ANDROID else INSTALL_METHOD_SHIZUKU
+        prefs(context).edit().putString(KEY_INSTALL_METHOD, safeMethod).apply()
     }
 
     fun apkCacheDir(context: Context): File =

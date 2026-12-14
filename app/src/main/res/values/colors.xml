@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_bg">#16121E</color>
-    <color name="mcpe_bg">#0D0C10</color>
-    <color name="mcpe_surface">#1A1823</color>
-    <color name="mcpe_surface_variant">#242130</color>
-    <color name="mcpe_stroke">#3A334D</color>
-    <color name="mcpe_primary">#A78BFA</color>
-    <color name="mcpe_on_primary">#1A1823</color>
-    <color name="mcpe_text_primary">#F8FAFC</color>
-    <color name="mcpe_text_secondary">#94A3B8</color>
-    <color name="mcpe_ok">#34D399</color>
-    <color name="mcpe_warn">#FBBF24</color>
-    
-    <!-- Nuevos colores para gradientes -->
-    <color name="gradient_release_start">#4C1D95</color>
-    <color name="gradient_release_end">#7E22CE</color>
-    <color name="gradient_beta_start">#B45309</color>
-    <color name="gradient_beta_end">#D97706</color>
+    <color name="ic_launcher_bg">#0B0915</color>
+    <color name="mcpe_bg">#0B0915</color>
+    <color name="mcpe_surface">#151222</color>
+    <color name="mcpe_surface_variant">#201B32</color>
+    <color name="mcpe_stroke">#39304F</color>
+    <color name="mcpe_primary">#B39AFF</color>
+    <color name="mcpe_on_primary">#171126</color>
+    <color name="mcpe_cyan">#65D9F5</color>
+    <color name="mcpe_text_primary">#F7F5FF</color>
+    <color name="mcpe_text_secondary">#A6A0B8</color>
+    <color name="mcpe_ok">#6EE7B7</color>
+    <color name="mcpe_warn">#FCD34D</color>
+    <color name="gradient_release_start">#5B21B6</color>
+    <color name="gradient_release_end">#312E81</color>
+    <color name="gradient_beta_start">#0E7490</color>
+    <color name="gradient_beta_end">#164E63</color>
 </resources>

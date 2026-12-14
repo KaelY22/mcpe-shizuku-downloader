@@ -17,7 +17,7 @@ object VariantPresentation {
             6 -> "32-bit (Sin Música)"
             7 -> "32-bit (Paquete Cambiado)"
             8 -> "32-bit (Paquete Cambiado / Sin Música)"
-            9 -> "x86 (Para Emuladores)"
+            9 -> "x86_64 (Para emuladores)"
             else -> "Variante $variant"
         }
     }
@@ -31,7 +31,7 @@ object VariantPresentation {
         6 -> "Versión de 32-bits sin sonidos, para máximo ahorro de recursos."
         7 -> "Permite instalar un segundo Minecraft en dispositivos de 32-bits."
         8 -> "Segundo Minecraft para 32-bits, sin sonidos ni texturas pesadas."
-        9 -> "Exclusivo para PC con BlueStacks, LDPlayer u otros emuladores x86."
+        9 -> "Variante x86_64 para dispositivos Intel y emuladores compatibles."
         else -> "Opción de instalación alternativa."
     }
 

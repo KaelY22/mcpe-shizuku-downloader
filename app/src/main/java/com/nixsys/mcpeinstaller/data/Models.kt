@@ -38,6 +38,6 @@ object VariantCatalog {
         6 to "6 — 32-bit sin música",
         7 to "7 — Package cambiado 32-bit",
         8 to "8 — Package cambiado 32-bit sin música",
-        9 to "9 — x86 Full"
+        9 to "9 — x86_64"
     )
 }

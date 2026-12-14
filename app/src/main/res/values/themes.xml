@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MCPEInstaller" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/mcpe_primary</item>
+        <item name="colorOnPrimary">@color/mcpe_on_primary</item>
+        <item name="colorSecondary">@color/mcpe_cyan</item>
+        <item name="colorOnSecondary">@color/mcpe_bg</item>
+        <item name="android:colorAccent">@color/mcpe_primary</item>
+        <item name="android:statusBarColor">@color/mcpe_bg</item>
+        <item name="android:navigationBarColor">@color/mcpe_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/mcpe_bg</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MCPEInstaller.Dialog</item>
+    </style>
+
+    <style name="ThemeOverlay.MCPEInstaller.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/mcpe_surface</item>
+        <item name="colorOnSurface">@color/mcpe_text_primary</item>
+    </style>
+</resources>

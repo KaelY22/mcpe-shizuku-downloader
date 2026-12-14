@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/mcpe_bg"
-        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIcon="@drawable/ic_back"
         app:title="Ajustes"
         app:titleTextColor="@color/mcpe_text_primary" />
 
@@ -137,6 +137,66 @@
                             android:text="Abrir" />
                     </LinearLayout>
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
+                android:layout_marginStart="8dp"
+                android:text="MÉTODO DE INSTALACIÓN"
+                android:textColor="@color/mcpe_text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/mcpe_surface"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp">
+
+                <RadioGroup
+                    android:id="@+id/rgInstallerMethod"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rbInstallShizuku"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Instalación directa con Shizuku"
+                        android:textColor="@color/mcpe_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="36dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="Instala en segundo plano con el permiso de Shizuku."
+                        android:textColor="@color/mcpe_text_secondary"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/rbInstallAndroid"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Instalador del sistema Android"
+                        android:textColor="@color/mcpe_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="36dp"
+                        android:text="Abre el instalador oficial del dispositivo para confirmar manualmente."
+                        android:textColor="@color/mcpe_text_secondary"
+                        android:textSize="12sp" />
+                </RadioGroup>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Sección: Comportamiento -->

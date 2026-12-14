@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "NixSysMcpeTool"
+rootProject.name = "MCPEInstaller"
 include(":app")

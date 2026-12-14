@@ -27,11 +27,24 @@
         android:textSize="14sp" />
 
     <!-- RecyclerView más compacto -->
+    <TextView
+        android:id="@+id/tvDialogDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="14dp"
+        android:text="Información de la versión"
+        android:textColor="@color/mcpe_text_secondary"
+        android:textSize="12sp"
+        android:maxLines="4"
+        android:ellipsize="end"
+        android:lineSpacingExtra="2dp" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvVariants"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:maxHeight="350dp" />
+        android:layout_height="320dp"
+        android:nestedScrollingEnabled="true" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnConfirmDialogDownload"

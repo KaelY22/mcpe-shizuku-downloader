@@ -1,0 +1,19 @@
+# Gradle / Android build outputs
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Signing material: never commit private keys or passwords
+*.jks
+*.keystore
+*.p12
+keystore.properties
+release-keystore.base64
+app/release-key.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
