@@ -24,15 +24,18 @@ El workflow de GitHub Actions instala Gradle 8.9 y Android SDK automáticamente;
 
 ## Firma de Release
 
-La clave privada no se guarda en el repositorio. Genera una en tu equipo:
+La clave privada no se guarda en el repositorio. Esta app usa la **keystore universal personal** (misma llave para todas las APK de Kael):
+
+- Archivo: `~/.local/share/android-keys/kael-release.p12` (PKCS#12, RSA 3072, alias `kael`).
+- Respaldo: nota de Bitwarden `kael · android release key (universal)`.
+
+Para conectar la firma con el repositorio:
 
 ```bash
 bash scripts/setup-signing.sh
 ```
 
-El script crea una keystore PKCS#12 local en `~/.local/share/mcpe-installer/release-key.p12`. Para PKCS#12, Java exige una contraseña de al menos seis caracteres (por ejemplo, `123456`); la contraseña se utiliza tanto para el almacén como para la clave. Aunque sea una app personal, conserva una copia segura de la keystore: **todas las futuras actualizaciones deben firmarse con la misma clave**.
-
-Cuando GitHub CLI (`gh`) está instalado y autenticado en el repositorio correcto, el script puede cargar automáticamente estos Actions secrets:
+El script pide la contraseña de la keystore, la valida y carga estos Actions secrets:
 
 - `ANDROID_KEYSTORE_BASE64`
 - `ANDROID_KEYSTORE_PASSWORD`
@@ -46,10 +49,10 @@ Después de configurar los secretos, el push a `main` ejecuta el workflow `.gith
 Para compilar localmente, exporta las variables de firma y ejecuta:
 
 ```bash
-export RELEASE_STORE_FILE="$HOME/.local/share/mcpe-installer/release-key.p12"
+export RELEASE_STORE_FILE="$HOME/.local/share/android-keys/kael-release.p12"
 export RELEASE_STORE_PASSWORD='tu-contraseña'
-export RELEASE_KEY_ALIAS='mcpe-installer'
-export RELEASE_KEY_PASSWORD='tu-contraseña-de-clave'
+export RELEASE_KEY_ALIAS='kael'
+export RELEASE_KEY_PASSWORD='tu-contraseña'
 bash scripts/build-release.sh
 ```
 

@@ -48,12 +48,13 @@ Flujo: Main → `startTask()` → `enqueue()` en SQLite → servicio toma `nextQ
 
 - CI `.github/workflows/build.yml` en push a `main`: firma, verifica con `apksigner`, artefacto y GitHub Release.
 - Requiere 4 secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
-- Keystore local: `~/.local/share/mcpe-installer/release-key.p12` (PKCS12, pass ≥6). **Misma clave para siempre** o Android rechaza actualizar.
-- `scripts/build-release.sh` (local), `scripts/setup-signing.sh` (crea keystore + sube secrets), `scripts/publish.sh` (commit+push).
+- Keystore local: `~/.local/share/android-keys/kael-release.p12` (PKCS12, RSA 3072, alias `kael`). Es la **llave universal** de Kael, compartida con el resto de sus apps; respaldo en Bitwarden. **Misma clave para siempre** o Android rechaza actualizar.
+- `scripts/build-release.sh` (local), `scripts/setup-signing.sh` (sube los secrets desde la llave universal), `scripts/publish.sh` (commit+push).
 - **No compilar aquí**: la Latitude E6420 no aguanta Gradle + SDK. Se construye en CI (o donde haya JDK 17 + SDK 35).
 
 ## ESTADO (2026-12-15)
 
-- Código 1.0.0 completo, pero **no hay Release v1.0.0**: el run del 12-14 falló en "Validate signing secrets" → los 4 secrets no están configurados. Único release publicado: `latest-apk` (debug, 12-08).
+- **Firma resuelta**: keystore universal `~/.local/share/android-keys/kael-release.p12` (alias `kael`) creada y subida como 4 secrets del repo. El run del 12-14 había fallado en "Validate signing secrets".
+- Código 1.0.0 completo (`versionCode 2` / `versionName 1.0.0`) → el siguiente push genera el Release `v1.0.0` firmado. Único release previo: `latest-apk` (debug, 12-08) → hay que desinstalar esa build antes de instalar la release (firma distinta).
 - Scraper verificado funcionando contra el sitio real.
 - Basura commiteada: `mcpe_installer.zip` (351 KB), `mcpelife_report.txt`, `scout.py`.
