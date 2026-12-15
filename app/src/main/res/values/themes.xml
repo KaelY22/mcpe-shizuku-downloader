@@ -3,19 +3,45 @@
     <style name="Theme.MCPEInstaller" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/mcpe_primary</item>
         <item name="colorOnPrimary">@color/mcpe_on_primary</item>
-        <item name="colorSecondary">@color/mcpe_cyan</item>
-        <item name="colorOnSecondary">@color/mcpe_bg</item>
+        <item name="colorPrimaryContainer">@color/mcpe_surface_variant</item>
+        <item name="colorOnPrimaryContainer">@color/mcpe_text_primary</item>
+        <item name="colorSecondary">@color/mcpe_amber</item>
+        <item name="colorOnSecondary">@color/mcpe_on_amber</item>
+        <item name="colorSecondaryContainer">@color/mcpe_surface_variant</item>
+        <item name="colorOnSecondaryContainer">@color/mcpe_amber</item>
+        <item name="colorSurface">@color/mcpe_bg</item>
+        <item name="colorOnSurface">@color/mcpe_text_primary</item>
+        <item name="colorSurfaceVariant">@color/mcpe_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/mcpe_text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/mcpe_surface_sunken</item>
+        <item name="colorSurfaceContainerLow">@color/mcpe_surface</item>
+        <item name="colorSurfaceContainer">@color/mcpe_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/mcpe_surface_variant</item>
+        <item name="colorSurfaceContainerHighest">@color/mcpe_surface_variant</item>
+        <item name="colorOutline">@color/mcpe_stroke</item>
+        <item name="colorOutlineVariant">@color/mcpe_stroke</item>
+        <item name="colorError">@color/mcpe_danger</item>
         <item name="android:colorAccent">@color/mcpe_primary</item>
         <item name="android:statusBarColor">@color/mcpe_bg</item>
         <item name="android:navigationBarColor">@color/mcpe_bg</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@color/mcpe_bg</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">sans-serif</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MCPEInstaller.Dialog</item>
+        <item name="materialButtonStyle">@style/Widget.MCPE.Button.Primary</item>
     </style>
 
     <style name="ThemeOverlay.MCPEInstaller.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/mcpe_surface</item>
+        <item name="colorSurface">@color/mcpe_bg</item>
         <item name="colorOnSurface">@color/mcpe_text_primary</item>
+        <item name="colorSurfaceContainerHigh">@color/mcpe_bg</item>
+        <item name="colorPrimary">@color/mcpe_primary</item>
+        <item name="colorOnPrimary">@color/mcpe_on_primary</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MCPE.Dialog</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.MCPE.Dialog">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
     </style>
 </resources>

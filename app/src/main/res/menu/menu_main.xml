@@ -8,16 +8,17 @@
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/action_logs"
+        android:icon="@drawable/ic_logs"
         android:title="Registros"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_check_updates"
-        android:icon="@android:drawable/ic_popup_sync"
+        android:icon="@drawable/ic_refresh"
         android:title="Comprobar actualizaciones"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_settings"
-        android:icon="@android:drawable/ic_menu_preferences"
+        android:icon="@drawable/ic_settings"
         android:title="Ajustes"
         app:showAsAction="always" />
 </menu>

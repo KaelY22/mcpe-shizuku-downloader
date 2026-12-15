@@ -1,37 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardVariant"
+    style="@style/Widget.MCPE.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="8dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/mcpe_surface"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/mcpe_stroke"
-    app:strokeWidth="2dp"
-    android:id="@+id/cardVariant">
+    app:strokeWidth="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp"
-        android:gravity="center_vertical">
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="8dp">
 
         <com.google.android.material.radiobutton.MaterialRadioButton
             android:id="@+id/rbVariant"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:focusable="false" />
+            android:focusable="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="0dp" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:layout_marginStart="12dp"
             android:orientation="vertical">
 
             <TextView
@@ -39,18 +40,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Variante 1"
-                android:textColor="@color/mcpe_text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.MCPE.CardTitle" />
 
             <TextView
                 android:id="@+id/tvVariantDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 android:text="Edición estándar"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MCPE.Meta" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

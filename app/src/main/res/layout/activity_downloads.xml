@@ -11,8 +11,10 @@
         android:id="@+id/toolbarDownloads"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
+        android:paddingHorizontal="6dp"
         app:navigationIcon="@drawable/ic_back"
         app:title="Descargas"
+        app:titleTextAppearance="@style/TextAppearance.MCPE.ToolbarTitle"
         app:titleTextColor="@color/mcpe_text_primary" />
 
     <androidx.core.widget.NestedScrollView
@@ -27,37 +29,36 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="18dp"
-            android:paddingTop="8dp"
+            android:paddingTop="6dp"
             android:paddingBottom="28dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Cola de trabajo"
-                android:textColor="@color/mcpe_text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:text="Cola"
+                android:textAppearance="@style/TextAppearance.MCPE.Display"
+                android:textSize="26sp" />
 
             <TextView
                 android:id="@+id/tvQueueSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:text="0 tareas pendientes"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MCPE.MonoMuted" />
 
             <LinearLayout
                 android:id="@+id/queueContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:orientation="vertical" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginVertical="24dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="22dp"
                 android:background="@color/mcpe_stroke" />
 
             <LinearLayout
@@ -70,33 +71,35 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Actividad reciente"
-                    android:textColor="@color/mcpe_text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:text="Historial"
+                    android:textAppearance="@style/TextAppearance.MCPE.Display"
+                    android:textSize="26sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnClearHistory"
-                    style="@style/Widget.Material3.Button.TextButton"
+                    style="@style/Widget.MCPE.Button.Ghost"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Limpiar" />
+                    android:text="Limpiar"
+                    app:icon="@drawable/ic_trash"
+                    app:iconGravity="textStart"
+                    app:iconSize="15dp"
+                    app:iconTint="@color/mcpe_primary" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/tvHistorySummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="6dp"
                 android:text="Historial de descargas e instalaciones"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.MCPE.MonoMuted" />
 
             <LinearLayout
                 android:id="@+id/historyContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

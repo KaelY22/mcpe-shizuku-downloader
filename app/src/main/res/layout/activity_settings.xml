@@ -11,127 +11,159 @@
         android:id="@+id/toolbarSettings"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="@color/mcpe_bg"
+        android:paddingHorizontal="6dp"
         app:navigationIcon="@drawable/ic_back"
         app:title="Ajustes"
+        app:titleTextAppearance="@style/TextAppearance.MCPE.ToolbarTitle"
         app:titleTextColor="@color/mcpe_text_primary" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="16dp">
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="28dp">
 
-            <!-- Banner de Estado -->
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MCPE.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
                 app:cardBackgroundColor="@color/mcpe_surface_variant"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp">
+                app:strokeWidth="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="16dp"
-                    android:orientation="vertical">
-                    
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_shizuku"
+                        app:tint="@color/mcpe_primary" />
+
                     <TextView
                         android:id="@+id/tvEnvStatus"
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Comprobando..."
+                        android:layout_marginStart="13dp"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.02"
+                        android:lineSpacingMultiplier="1.5"
+                        android:text="Comprobando…"
                         android:textColor="@color/mcpe_text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                        android:textSize="12sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Permisos -->
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="CONFIGURACIÓN DEL SISTEMA"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="8dp"/>
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="SISTEMA"
+                    android:textAppearance="@style/TextAppearance.MCPE.SectionLabel" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@color/mcpe_stroke" />
+            </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MCPE.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/mcpe_surface"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Fila Shizuku -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="16dp"
-                        android:gravity="center_vertical">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp">
+
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_shizuku"
                             app:tint="@color/mcpe_primary" />
+
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="16dp"
                             android:text="Permiso de Shizuku"
                             android:textColor="@color/mcpe_text_primary"
-                            android:textSize="15sp" />
+                            android:textSize="14sp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCheckShizukuPerm"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.MCPE.Button.Ghost"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Solicitar" />
                     </LinearLayout>
 
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/mcpe_stroke" android:layout_marginStart="56dp" />
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="44dp"
+                        android:background="@color/mcpe_stroke" />
 
-                    <!-- Fila Batería -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="16dp"
-                        android:gravity="center_vertical">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="10dp">
+
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_battery"
-                            app:tint="@color/mcpe_primary" />
+                            app:tint="@color/mcpe_amber" />
+
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:layout_marginStart="16dp"
                             android:text="Optimización de batería"
                             android:textColor="@color/mcpe_text_primary"
-                            android:textSize="15sp" />
+                            android:textSize="14sp" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnBatterySettings"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            style="@style/Widget.MCPE.Button.Ghost"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Abrir" />
@@ -139,30 +171,39 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="8dp"
-                android:text="MÉTODO DE INSTALACIÓN"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="INSTALACIÓN"
+                    android:textAppearance="@style/TextAppearance.MCPE.SectionLabel" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@color/mcpe_stroke" />
+            </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MCPE.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/mcpe_surface"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp">
+                android:layout_height="wrap_content">
 
                 <RadioGroup
                     android:id="@+id/rgInstallerMethod"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:paddingVertical="6dp">
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/rbInstallShizuku"
@@ -175,11 +216,17 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="36dp"
-                        android:layout_marginBottom="8dp"
+                        android:layout_marginStart="34dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="10dp"
                         android:text="Instala en segundo plano con el permiso de Shizuku."
-                        android:textColor="@color/mcpe_text_secondary"
-                        android:textSize="12sp" />
+                        android:textAppearance="@style/TextAppearance.MCPE.Meta" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="14dp"
+                        android:background="@color/mcpe_stroke" />
 
                     <com.google.android.material.radiobutton.MaterialRadioButton
                         android:id="@+id/rbInstallAndroid"
@@ -192,141 +239,196 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="36dp"
-                        android:text="Abre el instalador oficial del dispositivo para confirmar manualmente."
-                        android:textColor="@color/mcpe_text_secondary"
-                        android:textSize="12sp" />
+                        android:layout_marginStart="34dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="Abre el instalador del dispositivo para confirmar manualmente."
+                        android:textAppearance="@style/TextAppearance.MCPE.Meta" />
                 </RadioGroup>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Comportamiento -->
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="COMPORTAMIENTO"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
                 android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="8dp"/>
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="COMPORTAMIENTO"
+                    android:textAppearance="@style/TextAppearance.MCPE.SectionLabel" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@color/mcpe_stroke" />
+            </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MCPE.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/mcpe_surface"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
-                    
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="16dp"
-                        android:gravity="center_vertical">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Comprobar al abrir"
-                            android:textColor="@color/mcpe_text_primary"
-                            android:textSize="15sp" />
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/swAutoCheckStartup"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
-                    </LinearLayout>
-                    
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/mcpe_stroke" android:layout_marginStart="16dp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="16dp"
-                        android:gravity="center_vertical">
-                        <TextView
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="6dp">
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Reanudación automática"
-                            android:textColor="@color/mcpe_text_primary"
-                            android:textSize="15sp" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Comprobar al abrir"
+                                android:textColor="@color/mcpe_text_primary"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Consulta el catálogo al iniciar la app"
+                                android:textAppearance="@style/TextAppearance.MCPE.Meta" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/swAutoCheckStartup"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginHorizontal="14dp"
+                        android:background="@color/mcpe_stroke" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="6dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Reanudación automática"
+                                android:textColor="@color/mcpe_text_primary"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Retoma descargas interrumpidas con Range"
+                                android:textAppearance="@style/TextAppearance.MCPE.Meta" />
+                        </LinearLayout>
+
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swAutoResume"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Almacenamiento -->
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="ALMACENAMIENTO"
-                android:textColor="@color/mcpe_text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
                 android:layout_marginTop="24dp"
-                android:layout_marginBottom="8dp"
-                android:layout_marginStart="8dp"/>
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ALMACENAMIENTO"
+                    android:textAppearance="@style/TextAppearance.MCPE.SectionLabel" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@color/mcpe_stroke" />
+            </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.MCPE.Card"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/mcpe_surface"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:gravity="center_vertical">
-                    
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="12dp">
+
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_trash"
-                        app:tint="@color/mcpe_primary" />
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_folder"
+                        app:tint="@color/mcpe_text_secondary" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:layout_marginStart="16dp"
                         android:orientation="vertical">
+
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Limpiar caché"
+                            android:text="Caché de APK"
                             android:textColor="@color/mcpe_text_primary"
-                            android:textSize="15sp" />
+                            android:textSize="14sp" />
+
                         <TextView
                             android:id="@+id/tvCacheSummary"
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="0 MB en archivos temporales"
-                            android:textColor="@color/mcpe_text_secondary"
-                            android:textSize="12sp" />
+                            android:layout_marginTop="3dp"
+                            android:text="0 archivos · 0 B"
+                            android:textAppearance="@style/TextAppearance.MCPE.MonoMuted" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnClearCache"
-                        style="@style/Widget.Material3.Button.TextButton"
+                        style="@style/Widget.MCPE.Button.Ghost"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
                         android:text="Borrar" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -335,12 +437,11 @@
                 android:id="@+id/tvSettingsFeedback"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
                 android:text=""
                 android:textColor="@color/mcpe_primary"
-                android:textSize="14sp"
-                android:gravity="center" />
-
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

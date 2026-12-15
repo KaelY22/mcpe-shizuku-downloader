@@ -291,12 +291,12 @@ class MainActivity : AppCompatActivity() {
                 binding.tvUpdateStatusTitle.text = "Versión instalada detectada"
                 binding.tvUpdateStatusDesc.text = "Instalada: $installed · Release más reciente: $latest"
                 binding.cardUpdateStatus.strokeColor = ContextCompat.getColor(this, R.color.mcpe_ok)
-                binding.cardUpdateStatus.setCardBackgroundColor(Color.parseColor("#1A6EE7B7"))
+                binding.cardUpdateStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.mcpe_ok_surface))
             }
             else -> {
                 binding.tvUpdateStatusTitle.text = "Hay una Release más reciente"
                 binding.tvUpdateStatusDesc.text = "Instalada: $installed · Última Release: $latest"
-                binding.cardUpdateStatus.strokeColor = ContextCompat.getColor(this, R.color.mcpe_cyan)
+                binding.cardUpdateStatus.strokeColor = ContextCompat.getColor(this, R.color.mcpe_accent)
                 binding.cardUpdateStatus.setCardBackgroundColor(ContextCompat.getColor(this, R.color.mcpe_surface))
             }
         }
