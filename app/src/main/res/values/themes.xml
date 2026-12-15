@@ -40,7 +40,7 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MCPE.Dialog</item>
     </style>
 
-    <style name="ShapeAppearanceOverlay.MCPE.Dialog">
+    <style name="ShapeAppearanceOverlay.MCPE.Dialog" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>
     </style>
