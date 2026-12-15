@@ -36,7 +36,7 @@ object VariantPresentation {
     }
 
     fun suggestQuery(rawInput: String, latest: LatestVersions): ParsedQuery? {
-        val cleaned = rawInput.trim().lowercase()
+        val cleaned = normalizeVersion(rawInput).lowercase()
         if (cleaned.isEmpty()) return null
         if (cleaned.startsWith("r:") || cleaned.startsWith("b:")) {
             return McpeScraper.parseStrictQuery(cleaned).getOrNull()
@@ -47,11 +47,14 @@ object VariantPresentation {
         val channel = when {
             latest.latestBeta == cleaned -> ReleaseChannel.BETA
             latest.latestRelease == cleaned -> ReleaseChannel.RELEASE
-            cleaned.startsWith("27.") -> ReleaseChannel.BETA
+            cleaned.split('.').size >= 3 -> ReleaseChannel.BETA
             else -> ReleaseChannel.RELEASE
         }
         return ParsedQuery(channel, cleaned)
     }
+
+    fun normalizeVersion(raw: String): String =
+        raw.trim().removePrefix("1.").removeSuffix("/")
 
     fun resolveInput(rawInput: String, latest: LatestVersions): Result<ParsedQuery> {
         val trimmed = rawInput.trim()
@@ -64,6 +67,6 @@ object VariantPresentation {
         if (suggested != null) {
             return Result.success(suggested)
         }
-        return Result.failure(IllegalArgumentException("Formato inválido. Intenta con 'release 26.70' o solo '26.70'."))
+        return Result.failure(IllegalArgumentException("Formato inválido. Usa '26.70', 'beta 27.0.20' o el prefijo b:27.0.20."))
     }
 }

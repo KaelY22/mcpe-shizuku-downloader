@@ -141,10 +141,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun normalizeSearchToInternal(raw: String): String {
         val trimmed = raw.trim()
+        val version = { text: String -> VariantPresentation.normalizeVersion(text.substringAfter(' ')) }
         return when {
-            trimmed.startsWith("release ", true) -> "r:${trimmed.substringAfter(' ').trim()}"
-            trimmed.startsWith("beta ", true) -> "b:${trimmed.substringAfter(' ').trim()}"
-            else -> trimmed
+            trimmed.startsWith("release ", true) -> "r:${version(trimmed)}"
+            trimmed.startsWith("beta ", true) -> "b:${version(trimmed)}"
+            trimmed.startsWith("r:") || trimmed.startsWith("b:") ->
+                trimmed.take(2) + VariantPresentation.normalizeVersion(trimmed.drop(2))
+            else -> VariantPresentation.normalizeVersion(trimmed)
         }
     }
 

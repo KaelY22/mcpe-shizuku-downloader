@@ -352,16 +352,23 @@ class DownloadForegroundService : Service() {
         }
 
         fun startQueueService(context: Context) {
+            if (DownloadRepository.queuedCount(context) == 0) return
             val intent = Intent(context, DownloadForegroundService::class.java).apply { action = ACTION_PROCESS_QUEUE }
             ContextCompat.startForegroundService(context, intent)
         }
 
         fun sendAction(context: Context, actionName: String) {
-            val intent = Intent(context, DownloadForegroundService::class.java).apply { action = actionName }
-            if (actionName == ACTION_CANCEL || actionName == ACTION_PROCESS_QUEUE || actionName == ACTION_START) {
-                ContextCompat.startForegroundService(context, intent)
-            } else {
-                context.startService(intent)
+            when (actionName) {
+                ACTION_START, ACTION_PROCESS_QUEUE -> startQueueService(context)
+                ACTION_CANCEL -> {
+                    if (!_state.value.isRunning) return
+                    val intent = Intent(context, DownloadForegroundService::class.java).apply { action = ACTION_CANCEL }
+                    ContextCompat.startForegroundService(context, intent)
+                }
+                else -> {
+                    val intent = Intent(context, DownloadForegroundService::class.java).apply { action = actionName }
+                    context.startService(intent)
+                }
             }
         }
     }
