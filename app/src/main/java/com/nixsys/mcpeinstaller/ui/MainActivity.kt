@@ -36,6 +36,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private var latestVersions = LatestVersions(null, null)
     private var selectedVariant: Int = 1
+    private var lastSelectedQuery: ParsedQuery? = null
+    private var hasResumableTask = false
     private var isCheckingVersions = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,10 +46,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemInsets()
-        binding.mainContent.alpha = 0f
-        binding.mainContent.translationY = dp(8).toFloat()
-        binding.mainContent.animate().alpha(1f).translationY(0f).setDuration(240L).start()
         if (!DownloadForegroundService.state.value.isRunning) DownloadRepository.recoverInterrupted(this)
+        hasResumableTask = hasPausedTask()
         setupToolbar()
         setupSearchBar()
         setupChannelCards()
@@ -56,16 +56,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnCancelDownload.setOnClickListener {
             DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_CANCEL)
         }
-        binding.btnResumeDownload.setOnClickListener {
-            val paused = DownloadRepository.getAll(this).firstOrNull { it.status == DownloadRepository.PAUSED }
-            if (paused != null) {
-                DownloadRepository.requeue(this, paused.id)
-                DownloadForegroundService.startQueueService(this)
-            } else {
-                val pending = DownloadForegroundService.state.value.pendingQuery ?: return@setOnClickListener
-                enqueueTask(pending, selectedVariant)
-            }
-        }
+        binding.btnResumeDownload.setOnClickListener { resumeLastTask() }
         binding.btnCheckUpdatesCard.setOnClickListener { checkLatestVersions() }
         observeServiceState()
         selectedVariant = AppSettings.getVariant(this)
@@ -80,6 +71,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         selectedVariant = AppSettings.getVariant(this)
         updateVariantLabel()
+        hasResumableTask = hasPausedTask()
         DownloadForegroundService.sendAction(this, DownloadForegroundService.ACTION_REFRESH_CACHE)
         updateUpdateCardState()
     }
@@ -157,7 +149,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showVariantChooserForLastChannel() {
+        val previous = lastSelectedQuery
         val query = when {
+            previous != null && previous.channel == ReleaseChannel.BETA ->
+                latestVersions.latestBeta?.let { ParsedQuery(ReleaseChannel.BETA, it) } ?: previous
+            previous != null ->
+                latestVersions.latestRelease?.let { ParsedQuery(ReleaseChannel.RELEASE, it) } ?: previous
             latestVersions.latestRelease != null -> ParsedQuery(ReleaseChannel.RELEASE, latestVersions.latestRelease!!)
             latestVersions.latestBeta != null -> ParsedQuery(ReleaseChannel.BETA, latestVersions.latestBeta!!)
             else -> {
@@ -168,7 +165,24 @@ class MainActivity : AppCompatActivity() {
         openVariantDialog(query, "Seleccionar variante")
     }
 
+    private fun resumeLastTask() {
+        val resumable = DownloadRepository.getAll(this).firstOrNull {
+            it.status == DownloadRepository.PAUSED || it.status == DownloadRepository.CANCELLED
+        }
+        if (resumable != null) {
+            DownloadRepository.requeue(this, resumable.id)
+            hasResumableTask = false
+            DownloadForegroundService.startQueueService(this)
+            return
+        }
+        val pending = DownloadForegroundService.state.value.pendingQuery ?: return
+        enqueueTask(pending, selectedVariant)
+    }
+
+    private fun hasPausedTask(): Boolean = DownloadRepository.getAll(this).any { it.status == DownloadRepository.PAUSED }
+
     private fun openVariantDialog(query: ParsedQuery, sourceLabel: String) {
+        lastSelectedQuery = query
         val dialogView = layoutInflater.inflate(R.layout.dialog_variant_picker, null)
         val tvTitle = dialogView.findViewById<TextView>(R.id.tvDialogTitle)
         val tvSubtitle = dialogView.findViewById<TextView>(R.id.tvDialogSubtitle)
@@ -315,7 +329,7 @@ class MainActivity : AppCompatActivity() {
                 binding.cardRelease.isEnabled = !isCheckingVersions
                 binding.cardBeta.isEnabled = !isCheckingVersions
                 binding.btnCancelDownload.isEnabled = state.isRunning && !state.isCancelling
-                binding.btnResumeDownload.isEnabled = !busy && state.hasPartial
+                binding.btnResumeDownload.isEnabled = !busy && (state.hasPartial || hasResumableTask)
             }
         }
     }

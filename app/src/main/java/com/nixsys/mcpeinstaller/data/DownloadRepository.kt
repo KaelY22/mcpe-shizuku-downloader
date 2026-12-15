@@ -152,7 +152,7 @@ object DownloadRepository {
 
     @Synchronized
     fun remove(context: Context, id: Long): Boolean {
-        return db(context).delete(TABLE, "id=? AND status=?", arrayOf(id.toString(), QUEUED)) > 0
+        return db(context).delete(TABLE, "id=? AND status<>?", arrayOf(id.toString(), DOWNLOADING)) > 0
     }
 
     @Synchronized

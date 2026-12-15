@@ -192,11 +192,19 @@ class DownloadForegroundService : Service() {
                     }
                     else -> {
                         updateStatus("Instalando mediante Shizuku…")
-                        ShizukuInstaller.installApkViaCmd(apkFile).getOrElse { throw it }
-                        finalStatus = DownloadRepository.COMPLETED
-                        appendDebug("Instalación Shizuku completada")
-                        if (AppSettings.isDeleteApkAfterInstall(this@DownloadForegroundService)) {
-                            appendDebug("Limpieza del APK: deleted=${apkFile.delete()}")
+                        val installResult = ShizukuInstaller.installApkViaCmd(apkFile)
+                        if (installResult.isSuccess) {
+                            finalStatus = DownloadRepository.COMPLETED
+                            appendDebug("Instalación Shizuku completada")
+                            if (AppSettings.isDeleteApkAfterInstall(this@DownloadForegroundService)) {
+                                appendDebug("Limpieza del APK: deleted=${apkFile.delete()}")
+                            }
+                        } else {
+                            val reason = installResult.exceptionOrNull()?.message ?: "error desconocido"
+                            errorMessage = "Shizuku no pudo instalar: $reason"
+                            finalStatus = DownloadRepository.INSTALLER_OPENED
+                            appendDebug("$errorMessage · el APK queda listo para el instalador del sistema")
+                            postInstallReadyNotification(apkFile)
                         }
                     }
                 }
